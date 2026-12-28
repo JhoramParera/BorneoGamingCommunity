@@ -1,8 +1,4 @@
 [
-  { "code": "MLBB", "name": "Mobile Legends: Bang Bang", "category": "MOBA" },
-  { "code": "FF", "name": "Free Fire", "category": "BATTLE ROYALE" },
-  { "code": "PUBGM", "name": "PUBG Mobile", "category": "BATTLE ROYALE" },
-  { "code": "HOK", "name": "Honor of Kings", "category": "MOBA" },
-  { "code": "MCGG", "name": "Magic Chess: Go Go", "category": "STRATEGY" },
-  { "code": "EFOOTBALL", "name": "eFootball", "category": "SPORTS" }
+  { "code": "MLBB", "name": "Mobile Legends: Bang Bang", "category": "MOBA · 5V5" },
+  { "code": "MCGG", "name": "Magic Chess: Go Go", "category": "AUTO CHESS · STRATEGY" }
 ]
