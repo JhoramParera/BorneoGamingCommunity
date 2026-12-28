@@ -1,62 +1,77 @@
 const DATA_PATH = "./data";
+const POINTS = {
+  offline: { 1: 10, 2: 5, 3: 3, 4: 2, 5: 1, 6: 1, 7: 1, 8: 1 },
+  fast: { 1: 5, 2: 3, 3: 2, 4: 1 }
+};
 
 async function loadJson(file, fallback) {
   try {
     const response = await fetch(`${DATA_PATH}/${file}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`Tidak dapat membaca ${file}`);
     return await response.json();
-  } catch (error) {
-    console.warn(error);
-    return fallback;
-  }
+  } catch (error) { console.warn(error); return fallback; }
 }
-
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
 function renderGames(games) {
   const container = document.querySelector("#gameGrid");
   if (!container) return;
-  if (!games.length) {
-    container.innerHTML = '<div class="loading-card">Daftar game akan diumumkan.</div>';
-    return;
-  }
-  container.innerHTML = games.map((game) => `
-    <article class="game-card">
-      <span class="game-code">${escapeHtml(game.code || "BGC GAME")}</span>
+  container.innerHTML = games.length ? games.map((game) => `
+    <article class="game-card"><span class="game-code">${escapeHtml(game.code)}</span>
       <div><h3>${escapeHtml(game.name)}</h3><small>${escapeHtml(game.category || "COMMUNITY GAME")}</small></div>
-    </article>
-  `).join("");
+    </article>`).join("") : '<div class="loading-card">Daftar game akan diumumkan.</div>';
 }
-
-function renderNews(items) {
-  const container = document.querySelector("#newsList");
-  if (!container) return;
-  if (!items.length) {
-    container.innerHTML = '<div class="empty-news"><span>✳</span><div><strong>Belum ada kabar terbaru.</strong><p>Update komunitas akan muncul di sini.</p></div></div>';
-    return;
-  }
-  container.innerHTML = items
-    .filter((item) => item.published !== false)
-    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
-    .map((item) => `
-      <article class="news-item">
-        <time class="news-date">${escapeHtml(formatDate(item.date))}</time>
-        <div><h3>${escapeHtml(item.title || "Update BGC")}</h3><p>${escapeHtml(item.summary || "")}</p></div>
-      </article>
-    `).join("");
-}
-
 function formatDate(value) {
   if (!value) return "INFO BGC";
   const date = new Date(`${value}T00:00:00`);
   if (Number.isNaN(date.getTime())) return value;
   return new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
-
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[char]);
+function renderNews(items) {
+  const container = document.querySelector("#newsList");
+  if (!container) return;
+  const published = items.filter((item) => item.published !== false)
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  container.innerHTML = published.length ? published.map((item) => `
+    <article class="news-item"><time class="news-date">${escapeHtml(formatDate(item.date))}</time>
+      <div><h3>${escapeHtml(item.title || "Update BGC")}</h3><p>${escapeHtml(item.summary || "")}</p></div>
+    </article>`).join("") : '<div class="empty-news"><span>✳</span><div><strong>Belum ada kabar terbaru.</strong><p>Update komunitas akan muncul di sini.</p></div></div>';
 }
-
+function calculateRankings(results, gameCode) {
+  const teams = new Map(), players = new Map();
+  results.filter(r => r.verified === true && r.gameCode === gameCode).forEach(result => {
+    const placement = Number(result.placement);
+    const points = Number((POINTS[result.eventType] || {})[placement] || 0);
+    if (!points) return;
+    const teamName = String(result.team || "").trim();
+    if (teamName) teams.set(teamName, (teams.get(teamName) || 0) + points);
+    (Array.isArray(result.players) ? result.players : []).forEach(name => {
+      const playerName = String(name || "").trim();
+      if (playerName) players.set(playerName, (players.get(playerName) || 0) + points);
+    });
+  });
+  const sort = map => [...map.entries()].map(([name, points]) => ({name, points}))
+    .sort((a,b) => b.points-a.points || a.name.localeCompare(b.name, "id"));
+  return {teams: sort(teams), players: sort(players)};
+}
+function rankingRows(items, emptyText) {
+  if (!items.length) return `<tr><td colspan="3" class="ranking-empty">${emptyText}</td></tr>`;
+  return items.map((item, index) => `<tr><td><span class="rank-number ${index < 3 ? "top-rank" : ""}">${String(index+1).padStart(2,"0")}</span></td><td class="rank-name">${escapeHtml(item.name)}</td><td class="rank-points">${item.points}<small> PTS</small></td></tr>`).join("");
+}
+function setupRankings(results) {
+  const tabs = [...document.querySelectorAll("[data-ranking-game]")];
+  const render = gameCode => {
+    const ranking = calculateRankings(results, gameCode);
+    document.querySelector("#teamRanking").innerHTML = rankingRows(ranking.teams, "Belum ada hasil tim terverifikasi.");
+    document.querySelector("#playerRanking").innerHTML = rankingRows(ranking.players, "Belum ada hasil pemain terverifikasi.");
+    tabs.forEach(tab => tab.classList.toggle("active", tab.dataset.rankingGame === gameCode));
+  };
+  tabs.forEach(tab => tab.addEventListener("click", () => render(tab.dataset.rankingGame)));
+  render("MLBB");
+}
 async function applySiteSettings() {
   const site = await loadJson("site.json", {});
   if (site.tagline) {
@@ -65,54 +80,40 @@ async function applySiteSettings() {
   }
   const joinButton = document.querySelector("#joinButton");
   const contactHint = document.querySelector("#contactHint");
-  const communityUrl = site.communityUrl || "";
-  if (communityUrl && joinButton) {
-    joinButton.href = communityUrl;
-    joinButton.target = "_blank";
+  if (site.communityUrl && joinButton) {
+    joinButton.href = site.communityUrl; joinButton.target = "_blank";
     joinButton.rel = "noopener noreferrer";
     if (contactHint) contactHint.textContent = "Terhubung melalui kanal komunitas resmi BGC.";
   }
 }
-
 function setupNavigation() {
-  const toggle = document.querySelector("#menuToggle");
-  const nav = document.querySelector("#mainNav");
+  const toggle = document.querySelector("#menuToggle"), nav = document.querySelector("#mainNav");
   if (toggle && nav) {
     toggle.addEventListener("click", () => {
       const isOpen = nav.classList.toggle("open");
       toggle.setAttribute("aria-expanded", String(isOpen));
     });
-    nav.querySelectorAll("a").forEach((link) => link.addEventListener("click", () => {
-      nav.classList.remove("open");
-      toggle.setAttribute("aria-expanded", "false");
+    nav.querySelectorAll("a").forEach(link => link.addEventListener("click", () => {
+      nav.classList.remove("open"); toggle.setAttribute("aria-expanded", "false");
     }));
   }
-
   const links = [...document.querySelectorAll(".nav-link")];
-  const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+  const sections = links.map(link => document.querySelector(link.getAttribute("href"))).filter(Boolean);
   if ("IntersectionObserver" in window) {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          links.forEach((link) => link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`));
-        }
-      });
-    }, { rootMargin: "-35% 0px -55% 0px" });
-    sections.forEach((section) => observer.observe(section));
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) links.forEach(link =>
+        link.classList.toggle("active", link.getAttribute("href") === `#${entry.target.id}`));
+    }), {rootMargin: "-35% 0px -55% 0px"});
+    sections.forEach(section => observer.observe(section));
   }
 }
-
 async function initBGC() {
-  const [games, news] = await Promise.all([
-    loadJson("games.json", []),
-    loadJson("news.json", [])
+  const [games, news, results] = await Promise.all([
+    loadJson("games.json", []), loadJson("news.json", []), loadJson("results.json", [])
   ]);
-  renderGames(games);
-  renderNews(news);
-  applySiteSettings();
-  setupNavigation();
+  renderGames(games); renderNews(news); setupRankings(results);
+  applySiteSettings(); setupNavigation();
   const year = document.querySelector("#year");
   if (year) year.textContent = new Date().getFullYear();
 }
-
 document.addEventListener("DOMContentLoaded", initBGC);
