@@ -1,0 +1,112 @@
+import os,re,json,secrets
+from pathlib import Path
+from functools import wraps
+from flask import Flask,render_template,request,redirect,url_for,flash,session
+from config import Config
+from extensions import db,csrf,limiter
+from models import Admin,Log,Game,Team,Player,Tournament,Registration,Result,News
+from services.ranking_service import calculate
+from services.upload_service import upload_team_logo
+GAMES=[('MLBB','Mobile Legends: Bang Bang',1),('FF','Free Fire',0),('PUBGM','PUBG Mobile',0),('MCGG','Magic Chess Go Go',1),('EFOOTBALL','eFootball Mobile',0),('HOK','Honor of Kings',0)]
+def create_app():
+ app=Flask(__name__,instance_relative_config=True); app.config.from_object(Config); Path(app.instance_path).mkdir(parents=True,exist_ok=True); db.init_app(app); csrf.init_app(app); limiter.init_app(app)
+ def log(a,d=''): db.session.add(Log(action=a,detail=d)); db.session.commit()
+ def admin(fn):
+  @wraps(fn)
+  def w(*a,**k):
+   if not session.get('admin_id'): return redirect(url_for('login'))
+   return fn(*a,**k)
+  return w
+ @app.get('/')
+ def home(): return render_template('home.html',games=Game.query.order_by(Game.sort_order).all(),teams=Team.query.order_by(Team.rating.desc()).limit(4).all(),tournaments=Tournament.query.filter_by(published=True).limit(3).all(),news=News.query.filter_by(published=True).limit(4).all())
+ @app.get('/turnamen')
+ def tournaments(): return render_template('list.html',title='Turnamen BGC',items=Tournament.query.filter_by(published=True).all(),kind='turnamen',games=Game.query.all())
+ @app.get('/tim')
+ def teams(): return render_template('list.html',title='Direktori Tim',items=Team.query.all(),kind='tim',games=Game.query.all())
+ @app.get('/pemain')
+ def players(): return render_template('list.html',title='Direktori Pemain',items=Player.query.all(),kind='pemain',games=Game.query.all())
+ @app.get('/ranking')
+ def ranking():
+  game=request.args.get('game','MLBB'); return render_template('ranking.html',data=calculate(game),games=Game.query.all(),selected=game)
+ @app.get('/hasil')
+ def results(): return render_template('results.html',items=Result.query.filter_by(verified=True,published=True).all())
+ @app.get('/berita')
+ def news(): return render_template('list.html',title='Berita BGC',items=News.query.filter_by(published=True).all(),kind='berita',games=[])
+ @app.get('/tentang')
+ def about(): return render_template('static.html',title='Tentang Kami',body='Borneo Gaming Community — The Community Arena.')
+ @app.route('/daftar/<slug>',methods=['GET','POST'])
+ def register(slug):
+  t=Tournament.query.filter_by(slug=slug,published=True).first_or_404()
+  if request.method=='POST':
+   r=Registration(code='BGC-'+secrets.token_hex(4).upper(),tournament_id=t.id,team_name=request.form.get('team_name'),captain_name=request.form.get('captain_name'),whatsapp=request.form.get('whatsapp'),region=request.form.get('region'),players_json=json.dumps([x.strip() for x in request.form.get('players','').splitlines() if x.strip()])); db.session.add(r); db.session.commit(); return render_template('success.html',entry=r)
+  return render_template('register.html',item=t)
+ @app.route('/admin/login',methods=['GET','POST'])
+ @limiter.limit('5 per minute',methods=['POST'])
+ def login():
+  if request.method=='POST':
+   u=Admin.query.filter_by(username=request.form.get('username')).first()
+   if u and u.is_active and u.check_password(request.form.get('password','')): session.clear(); session['admin_id']=u.id; log('LOGIN',u.username); return redirect('/admin')
+   flash('Username atau password salah.','error')
+  return render_template('login.html')
+ @app.post('/admin/logout')
+ @admin
+ def logout(): session.clear(); return redirect('/admin/login')
+ @app.get('/admin')
+ @admin
+ def dashboard(): return render_template('dashboard.html',counts={'Tim':Team.query.count(),'Pemain':Player.query.count(),'Turnamen':Tournament.query.count(),'Pendaftaran':Registration.query.count(),'Menunggu Verifikasi':Registration.query.filter_by(status='Menunggu Verifikasi').count(),'Berita':News.query.count()},logs=Log.query.order_by(Log.id.desc()).limit(10).all())
+ @app.route('/admin/tim/tambah',methods=['GET','POST'])
+ @admin
+ def team_add():
+  if request.method=='POST':
+   t=Team(name=request.form.get('name'),tag=request.form.get('tag'),game_id=int(request.form.get('game_id')),region=request.form.get('region'),tier=request.form.get('tier','Unranked')); f=request.files.get('logo')
+   if f and f.filename:
+    try:t.logo_url=upload_team_logo(f,t.name)
+    except Exception as e:flash(str(e),'error'); return render_template('team_form.html',games=Game.query.all())
+   db.session.add(t); db.session.commit(); log('TEAM_ADD',t.name); return redirect('/admin')
+  return render_template('team_form.html',games=Game.query.all())
+ @app.route('/admin/turnamen/tambah',methods=['GET','POST'])
+ @admin
+ def tournament_add():
+  if request.method=='POST':
+   name=request.form.get('name'); slug=re.sub(r'[^a-z0-9-]+','-',name.lower()).strip('-'); t=Tournament(name=name,slug=slug,game_id=int(request.form.get('game_id')),format=request.form.get('format'),mode=request.form.get('mode'),event_type=request.form.get('event_type'),description=request.form.get('description'),prize=request.form.get('prize'),fee=int(request.form.get('fee') or 0),status=request.form.get('status'),published=request.form.get('published')=='on'); db.session.add(t); db.session.commit(); log('TOURNAMENT_ADD',name); return redirect('/admin')
+  return render_template('tournament_form.html',games=Game.query.all())
+ @app.get('/admin/pendaftaran')
+ @admin
+ def registrations(): return render_template('registrations.html',items=Registration.query.order_by(Registration.id.desc()).all())
+ @app.post('/admin/pendaftaran/<int:i>')
+ @admin
+ def reg_update(i):
+  r=Registration.query.get_or_404(i); r.status=request.form.get('status'); db.session.commit(); log('REGISTRATION_STATUS',r.code); return redirect('/admin/pendaftaran')
+ @app.route('/admin/hasil',methods=['GET','POST'])
+ @admin
+ def admin_results():
+  if request.method=='POST':
+   r=Result(tournament_id=int(request.form['tournament_id']),game_code=request.form['game_code'],event_type=request.form['event_type'],placement=int(request.form['placement']),team_name=request.form.get('team_name'),players_json=json.dumps([x.strip() for x in request.form.get('players','').splitlines() if x.strip()]),verified=request.form.get('verified')=='on',published=request.form.get('published')=='on'); db.session.add(r); db.session.commit(); log('RESULT_ADD',r.team_name or 'hasil'); return redirect('/admin/hasil')
+  return render_template('admin_results.html',items=Result.query.all(),tournaments=Tournament.query.all())
+ @app.route('/admin/berita/tambah',methods=['GET','POST'])
+ @admin
+ def news_add():
+  if request.method=='POST':
+   title=request.form.get('title'); slug=re.sub(r'[^a-z0-9-]+','-',title.lower()).strip('-'); n=News(title=title,slug=slug,summary=request.form.get('summary'),body=request.form.get('body'),category=request.form.get('category'),published=request.form.get('published')=='on'); db.session.add(n); db.session.commit(); log('NEWS_ADD',title); return redirect('/admin')
+  return render_template('news_form.html')
+ @app.cli.command('init-db')
+ def init_db():
+  db.create_all()
+  for i,(c,n,a) in enumerate(GAMES):
+   if not Game.query.filter_by(code=c).first():db.session.add(Game(code=c,name=n,active=bool(a),sort_order=i+1))
+  db.session.commit(); print('BGC database initialized.')
+ @app.cli.command('create-admin')
+ def create_admin():
+  import getpass
+  name=os.getenv('ADMIN_USERNAME','admin'); pw=getpass.getpass('Password admin: ')
+  if not pw or Admin.query.filter_by(username=name).first(): raise SystemExit('Password kosong atau username sudah ada.')
+  u=Admin(username=name); u.set_password(pw); db.session.add(u); db.session.commit(); print('Admin created.')
+ with app.app_context():
+  db.create_all()
+  if not Game.query.first():
+   for i,(c,n,a) in enumerate(GAMES):db.session.add(Game(code=c,name=n,active=bool(a),sort_order=i+1))
+   db.session.commit()
+  pw=os.getenv('ADMIN_INITIAL_PASSWORD'); name=os.getenv('ADMIN_USERNAME','admin')
+  if pw and not Admin.query.filter_by(username=name).first():u=Admin(username=name);u.set_password(pw);db.session.add(u);db.session.commit()
+ return app
+app=create_app()
