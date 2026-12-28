@@ -13,7 +13,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   window.addEventListener('resize',()=>{if(!mobile())side.classList.remove('open');});
  }
  document.querySelectorAll('.side-group').forEach(group=>{
-  const link=group.querySelector(':scope > .side-link'),submenu=group.querySelector(':scope > .side-sub'),button=group.querySelector(':scope > .side-link .submenu-toggle');
+  const link=group.querySelector(':scope > .side-group-head > .side-link'),submenu=group.querySelector(':scope > .side-sub'),button=group.querySelector(':scope > .side-group-head > .submenu-toggle');
   if(!submenu||!button)return;
   const active=!!(link&&link.classList.contains('active'));
   group.classList.toggle('submenu-closed',!active);
