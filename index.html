@@ -8,8 +8,8 @@
   <title>BGC — Borneo Gaming Community</title>
   <link rel="icon" href="./assets/bgc-logo.webp" type="image/webp">
   <link rel="preload" href="./assets/bgc-logo.webp" as="image">
-  <link rel="stylesheet" href="./assets/css/style.css">
-  <script src="./assets/js/main.js" defer></script>
+  <link rel="stylesheet" href="./assets/css/style.css?v=3">
+  <script src="./assets/js/main.js?v=3" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div>
@@ -169,9 +169,10 @@
           </div>
         </div>
         <div class="ranking-game-tabs" role="group" aria-label="Pilih game peringkat">
-          <button class="ranking-tab active" type="button" data-ranking-game="MLBB">Mobile Legends</button>
-          <button class="ranking-tab" type="button" data-ranking-game="MCGG">Magic Chess</button>
+          <button class="ranking-tab active" type="button" data-ranking-game="MLBB" aria-pressed="true">Mobile Legends</button>
+          <button class="ranking-tab" type="button" data-ranking-game="MCGG" aria-pressed="false">Magic Chess</button>
         </div>
+        <p class="ranking-current" id="rankingCurrent" aria-live="polite">Menampilkan rating Mobile Legends</p>
         <div class="ranking-columns">
           <article class="ranking-panel">
             <div class="ranking-panel-head"><div><span class="section-kicker">TEAM RATING</span><h3>PERINGKAT TIM</h3></div><span class="ranking-symbol">01</span></div>
