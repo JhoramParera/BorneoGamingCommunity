@@ -33,6 +33,7 @@
       <a href="#tentang" class="nav-link">Tentang</a>
       <a href="#games" class="nav-link">Games</a>
       <a href="#kompetisi" class="nav-link">Kompetisi</a>
+      <a href="#peringkat" class="nav-link">Peringkat</a>
       <a href="#berita" class="nav-link">Berita</a>
       <a href="#kontak" class="nav-cta">Gabung Komunitas <span aria-hidden="true">↗</span></a>
     </nav>
@@ -144,6 +145,44 @@
           <div class="empty-mark">—</div>
           <p>Hasil pertandingan akan ditampilkan setelah diverifikasi.</p>
         </article>
+      </div>
+    </section>
+
+
+    <section class="ranking-section" id="peringkat">
+      <div class="section-wrap content-section">
+        <div class="section-heading">
+          <div>
+            <span class="section-kicker">04 / BGC COMPETITIVE RANKING</span>
+            <h2>BUKTI PRESTASI.<br><span class="text-red">PUNYA PERINGKAT.</span></h2>
+          </div>
+          <p class="heading-aside">Poin dihitung dari hasil akhir turnamen yang sudah diverifikasi. Poin tim dan setiap pemain dalam roster juara dicatat secara terpisah.</p>
+        </div>
+        <div class="ranking-rules">
+          <div class="rule-card">
+            <span class="rule-label">OFFLINE / TURNAMEN BESAR</span>
+            <div class="rule-points"><span><b>#1</b> 10</span><span><b>#2</b> 5</span><span><b>#3</b> 3</span><span><b>#4</b> 2</span><span><b>#5–8</b> 1</span></div>
+          </div>
+          <div class="rule-card">
+            <span class="rule-label">FAST TURNAMEN</span>
+            <div class="rule-points"><span><b>#1</b> 5</span><span><b>#2</b> 3</span><span><b>#3</b> 2</span><span><b>#4</b> 1</span><span><b>#5–8</b> 0</span></div>
+          </div>
+        </div>
+        <div class="ranking-game-tabs" role="group" aria-label="Pilih game peringkat">
+          <button class="ranking-tab active" type="button" data-ranking-game="MLBB">Mobile Legends</button>
+          <button class="ranking-tab" type="button" data-ranking-game="MCGG">Magic Chess</button>
+        </div>
+        <div class="ranking-columns">
+          <article class="ranking-panel">
+            <div class="ranking-panel-head"><div><span class="section-kicker">TEAM RATING</span><h3>PERINGKAT TIM</h3></div><span class="ranking-symbol">01</span></div>
+            <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th>#</th><th>Tim</th><th>Poin</th></tr></thead><tbody id="teamRanking"><tr><td colspan="3" class="ranking-empty">Belum ada hasil terverifikasi.</td></tr></tbody></table></div>
+          </article>
+          <article class="ranking-panel">
+            <div class="ranking-panel-head"><div><span class="section-kicker">PLAYER RATING</span><h3>PERINGKAT PEMAIN</h3></div><span class="ranking-symbol">02</span></div>
+            <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th>#</th><th>Pemain</th><th>Poin</th></tr></thead><tbody id="playerRanking"><tr><td colspan="3" class="ranking-empty">Belum ada hasil terverifikasi.</td></tr></tbody></table></div>
+          </article>
+        </div>
+        <p class="ranking-footnote">* Poin hanya diberikan berdasarkan posisi akhir turnamen, bukan jumlah kemenangan match, kill, MVP, atau statistik pertandingan. Setiap pemain yang tercantum dalam roster hasil terverifikasi memperoleh poin yang sama dengan timnya.</p>
       </div>
     </section>
 
