@@ -40,11 +40,11 @@ function renderNews(items) {
       <div><h3>${escapeHtml(item.title || "Update BGC")}</h3><p>${escapeHtml(item.summary || "")}</p></div>
     </article>`).join("") : '<div class="empty-news"><span>✳</span><div><strong>Belum ada kabar terbaru.</strong><p>Update komunitas akan muncul di sini.</p></div></div>';
 }
-function calculateRankings(results, gameCode) {
+function calculateRankings(results, gameCode, pointRules = POINTS) {
   const teams = new Map(), players = new Map();
   results.filter(result => result.verified === true && result.gameCode === gameCode).forEach(result => {
     const placement = Number(result.placement);
-    const points = Number((POINTS[result.eventType] || {})[placement] || 0);
+    const points = Number((pointRules[result.eventType] || {})[placement] || 0);
     if (!points) return;
     const team = String(result.team || "").trim();
     if (team) teams.set(team, (teams.get(team) || 0) + points);
@@ -61,11 +61,33 @@ function rankingRows(items, emptyText) {
   if (!items.length) return `<tr><td colspan="3" class="ranking-empty">${emptyText}</td></tr>`;
   return items.map((item,index) => `<tr><td><span class="rank-number ${index<3?"top-rank":""}">${String(index+1).padStart(2,"0")}</span></td><td class="rank-name">${escapeHtml(item.name)}</td><td class="rank-points">${item.points}<small> PTS</small></td></tr>`).join("");
 }
-function setupRankings(results) {
+function renderPointRule(containerId, rules) {
+  const container = document.querySelector(containerId);
+  if (!container) return;
+  const entries = Object.entries(rules || {})
+    .map(([place, points]) => ({ place:Number(place), points:Number(points) }))
+    .filter(item => Number.isFinite(item.place) && item.points > 0)
+    .sort((a,b) => a.place-b.place);
+  const groups = [];
+  entries.forEach(item => {
+    const last = groups[groups.length - 1];
+    if (last && item.points === last.points && item.place === last.end + 1) last.end = item.place;
+    else groups.push({ start:item.place, end:item.place, points:item.points });
+  });
+  container.innerHTML = groups.length ? groups.map(group => {
+    const label = group.start === group.end ? `#${group.start}` : `#${group.start}–${group.end}`;
+    return `<span><b>${label}</b> ${group.points}</span>`;
+  }).join("") : '<span>Belum ditentukan</span>';
+}
+function setupRankings(resultData) {
+  const results = Array.isArray(resultData) ? resultData : (Array.isArray(resultData?.results) ? resultData.results : []);
+  const pointRules = resultData?.pointRules || POINTS;
+  renderPointRule("#offlineRulePoints", pointRules.offline);
+  renderPointRule("#fastRulePoints", pointRules.fast);
   const tabs = [...document.querySelectorAll("[data-ranking-game]")];
   const current = document.querySelector("#rankingCurrent");
   const render = gameCode => {
-    const ranking = calculateRankings(results, gameCode);
+    const ranking = calculateRankings(results, gameCode, pointRules);
     const teamTable = document.querySelector("#teamRanking");
     const playerTable = document.querySelector("#playerRanking");
     if (teamTable) teamTable.innerHTML = rankingRows(ranking.teams,"Belum ada hasil tim terverifikasi untuk game ini.");
