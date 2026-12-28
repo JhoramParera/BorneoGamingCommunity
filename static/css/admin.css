@@ -89,3 +89,13 @@ body.admin-body{min-height:100vh;overflow-x:hidden;overflow-y:visible}
  .admin-body.sidebar-collapsed .sidebar-bottom .admin-user>span:last-child{display:block}
  .admin-body.sidebar-collapsed .sidebar-bottom .logout{justify-content:flex-start;font-size:13px}
 }
+.side-group-head{display:flex;align-items:center;gap:2px}
+.side-group-head>.side-link{flex:1;min-width:0}
+.side-group-head>.submenu-toggle{margin:3px 4px 3px 0}
+.admin-body.sidebar-collapsed .side-group-head{justify-content:center}
+.admin-body.sidebar-collapsed .side-group-head>.side-link{flex:1}
+.admin-body.sidebar-collapsed .side-group-head>.submenu-toggle{display:none!important}
+@media(max-width:760px){
+ .admin-body.sidebar-collapsed .side-group-head{justify-content:stretch}
+ .admin-body.sidebar-collapsed .side-group-head>.submenu-toggle{display:grid!important}
+}
