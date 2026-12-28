@@ -238,3 +238,8 @@ h1, h2, h3, p { margin-top: 0; }
  .ranking-game-tabs { display:grid; grid-template-columns:1fr 1fr; }
  .ranking-tab { padding:10px 7px; }
 }
+
+.ranking-current{margin:0 0 15px;color:#958b8b;font-size:10px;letter-spacing:.08em}
+.ranking-tab{cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.ranking-tab:focus-visible{outline:2px solid var(--red-bright);outline-offset:3px}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
