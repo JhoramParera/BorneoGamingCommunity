@@ -1,0 +1,21 @@
+{
+  "name": "Borneo Gaming Community",
+  "shortName": "BGC",
+  "tagline": "Satu ruang untuk gamer Borneo bertemu, berkembang, dan berkompetisi.",
+  "description": "Borneo Gaming Community — ruang tumbuh, bermain, dan berkompetisi bagi komunitas gaming di Borneo.",
+  "communityUrl": "",
+  "socials": {
+    "instagram": "",
+    "tiktok": "",
+    "youtube": "",
+    "discord": "",
+    "whatsapp": ""
+  },
+  "theme": {
+    "background": "#080808",
+    "red": "#a6292b",
+    "redBright": "#e23c3f",
+    "maroon": "#5a1114",
+    "text": "#f4f1f1"
+  }
+}
