@@ -33,7 +33,7 @@ button { font: inherit; }
   backdrop-filter: blur(16px); position: sticky; top: 0; z-index: 20;
 }
 .brand { display: inline-flex; align-items: center; gap: 11px; min-width: 215px; }
-.brand-logo { mix-blend-mode: screen; width: 48px; height: 48px; object-fit: contain; border-radius: 50%; }
+.brand-logo { mix-blend-mode: normal; width: 48px; height: 48px; object-fit: contain; border-radius: 0; }
 .brand-copy { display: flex; flex-direction: column; line-height: 1.05; }
 .brand-copy strong { font-size: 23px; letter-spacing: .12em; font-weight: 950; }
 .brand-copy small { margin-top: 5px; font-size: 8px; letter-spacing: .17em; color: #bcb4b4; font-weight: 800; }
@@ -63,7 +63,7 @@ h1, h2, h3, p { margin-top: 0; }
 .hero-note { margin-top: 55px; display: flex; align-items: center; gap: 12px; color: #8e8585; font-size: 9px; letter-spacing: .21em; font-weight: 900; }
 .note-line { width: 38px; height: 1px; background: var(--red-bright); }
 .hero-art { min-height: 500px; position: relative; display: grid; place-items: center; }
-.hero-logo { mix-blend-mode: screen; width: min(100%, 490px); aspect-ratio: 1; object-fit: contain; position: relative; z-index: 2; filter: drop-shadow(0 25px 48px rgba(153,20,26,.27)); }
+.hero-logo { mix-blend-mode: normal; width: min(100%, 490px); aspect-ratio: 1; object-fit: contain; position: relative; z-index: 2; filter: drop-shadow(0 25px 48px rgba(153,20,26,.27)); }
 .art-glow { position: absolute; width: 65%; aspect-ratio: 1; background: radial-gradient(circle, rgba(170,28,32,.3), transparent 68%); filter: blur(18px); }
 .art-ring { position: absolute; border: 1px solid rgba(211,55,59,.18); border-radius: 50%; aspect-ratio: 1; }
 .ring-outer { width: 94%; }
@@ -130,7 +130,7 @@ h1, h2, h3, p { margin-top: 0; }
 .site-footer { border-top: 1px solid var(--line); background: #050505; }
 .footer-main { min-height: 115px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
 .footer-main > p { margin: 0; color: #827979; font-size: 9px; line-height: 1.6; letter-spacing: .15em; font-weight: 850; }
-.footer-brand .brand-logo { mix-blend-mode: screen; width: 42px; height: 42px; }
+.footer-brand .brand-logo { mix-blend-mode: normal; width: 42px; height: 42px; border-radius: 0; }
 .footer-brand .brand-copy strong { font-size: 19px; }
 .back-top { font-size: 9px; font-weight: 900; letter-spacing: .15em; color: #b9adad; }
 .back-top:hover { color: var(--red-bright); }
