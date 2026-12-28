@@ -1,0 +1,8 @@
+{
+  "description": "Hanya hasil akhir turnamen yang sudah diverifikasi. Tidak ada poin dari match individual, kill, MVP, atau statistik pertandingan.",
+  "pointRules": {
+    "offline": {"1":10,"2":5,"3":3,"4":2,"5":1,"6":1,"7":1,"8":1},
+    "fast": {"1":5,"2":3,"3":2,"4":1}
+  },
+  "results": []
+}
