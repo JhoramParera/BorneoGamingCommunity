@@ -1,35 +1,71 @@
 # Borneo Gaming Community (BGC)
 
-Official website foundation for Borneo Gaming Community.
+Fondasi website resmi Borneo Gaming Community.
 
-## Brand identity
-- Primary background: `#080808`
-- Primary red: `#a6292b`
-- Highlight red: `#e23c3f`
-- Deep maroon: `#5a1114`
-- Text: `#f4f1f1`
-- Main logo: `assets/bgc-logo.webp`
+## Identitas visual
+- Latar utama: `#080808`
+- Merah utama: `#a6292b`
+- Merah aksen: `#e23c3f`
+- Maroon: `#5a1114`
+- Teks: `#f4f1f1`
+- Logo transparan: `assets/bgc-logo-transparent.webp`
 
-## Website foundation
-The initial site is a responsive static website built with HTML, CSS, and JavaScript. Public-facing content is loaded from JSON files in `data/`.
+## Struktur website
+- `index.html` — halaman utama, profil komunitas, daftar game, kompetisi, peringkat, berita, dan tautan komunitas
+- `assets/bgc-logo-transparent.webp` — logo BGC transparan
+- `assets/css/style.css` — tampilan dan layout responsif
+- `assets/js/main.js` — navigasi, pembacaan data JSON, dan kalkulasi peringkat
+- `data/site.json` — informasi website dan kanal komunitas
+- `data/games.json` — daftar game aktif
+- `data/news.json` — berita komunitas
+- `data/tournaments.json` — data turnamen
+- `data/results.json` — aturan poin dan hasil turnamen terverifikasi
+- `data/players.json` — profil pemain publik
+- `data/teams.json` — profil tim publik
+- `data/rankings.json` — cadangan data ranking (kalkulasi utama dibentuk dari hasil terverifikasi)
 
-## Project structure
-- `index.html` — homepage
-- `assets/bgc-logo.webp` — BGC logo
-- `assets/css/style.css` — visual theme and responsive layout
-- `assets/js/main.js` — navigation and JSON data loading
-- `data/site.json` — site details and community links
-- `data/games.json` — game directory
-- `data/news.json` — community news
-- `data/tournaments.json` — tournament records
-- `data/players.json` — public player profiles
-- `data/teams.json` — public team profiles
-- `data/rankings.json` — public rankings
+## Sistem peringkat tahap awal
 
-## Publish with GitHub Pages
-In the repository, open **Settings → Pages**. Under **Build and deployment**, choose **Deploy from a branch**, select **main** and **/(root)**, then select **Save**.
+Peringkat tim dan perorangan dihitung terpisah untuk setiap game. Sumber poinnya adalah posisi akhir turnamen yang hasilnya sudah diverifikasi.
 
-The repository is public. Only publish information that is intended to be public. Do not store passwords, private contact details, identity documents, or other sensitive information in the JSON files.
+### Usulan poin awal
+| Posisi | Offline / turnamen besar | Fast turnamen |
+|---|---:|---:|
+| 1 | 10 | 5 |
+| 2 | 5 | 3 |
+| 3 | 3 | 2 |
+| 4 | 2 | 1 |
+| 5–8 | 1 | 0 |
+
+Aturan poin disimpan pada `data/results.json` sehingga dapat diubah tanpa mengubah kode kalkulasi. Skema ini merupakan rancangan awal dan dapat disesuaikan sebelum BGC menetapkannya sebagai peraturan resmi.
+
+### Cara penghitungan
+- Hasil hanya dihitung jika `verified` bernilai `true`.
+- Setiap hasil harus memiliki `gameCode`, `eventType`, `placement`, `team`, dan daftar `players`.
+- Poin tim ditambahkan ke nama tim.
+- Setiap pemain yang tercantum dalam roster pada hasil yang sama menerima poin perorangan yang sama.
+- Hasil yang belum diverifikasi tidak masuk peringkat.
+- Poin tidak diberikan dari kill, MVP, atau kemenangan match individual pada rancangan awal ini.
+
+### Bentuk satu catatan hasil (contoh struktur)
+```json
+{
+  "tournamentId": "BGC-001",
+  "gameCode": "MLBB",
+  "eventType": "offline",
+  "placement": 1,
+  "team": "Nama Tim",
+  "players": ["Pemain 1", "Pemain 2", "Pemain 3", "Pemain 4", "Pemain 5"],
+  "verified": true
+}
+```
+
+Contoh ini hanya menjelaskan struktur data, bukan hasil turnamen sungguhan.
+
+## Publikasi GitHub Pages
+Repository menggunakan GitHub Pages. Pengaturan publikasi: **Settings → Pages → Deploy from a branch → main → /(root)**.
+
+Repository ini bersifat publik. Jangan simpan kata sandi, nomor pribadi, dokumen identitas, atau informasi sensitif di dalam file JSON publik.
 
 ---
 BGC — Rooted in Borneo. Connected through Games.
