@@ -111,7 +111,7 @@ async function initBGC() {
   const [games, news, results] = await Promise.all([
     loadJson("games.json", []), loadJson("news.json", []), loadJson("results.json", [])
   ]);
-  renderGames(games); renderNews(news); setupRankings(results);
+  renderGames(games); renderNews(news); setupRankings(Array.isArray(results) ? results : (results.results || []));
   applySiteSettings(); setupNavigation();
   const year = document.querySelector("#year");
   if (year) year.textContent = new Date().getFullYear();
