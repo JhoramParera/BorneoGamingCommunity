@@ -14,7 +14,7 @@ def create_app():
  def admin(fn):
   @wraps(fn)
   def w(*a,**k):
-   if not session.get('admin_id'): return redirect(url_for('login'))
+   if not session.get('admin_id'): return redirect(url_for('login',next=request.path))
    return fn(*a,**k)
   return w
  @app.get('/assets/<path:filename>')
@@ -52,17 +52,57 @@ def create_app():
  @app.route('/admin/login',methods=['GET','POST'])
  @limiter.limit('5 per minute',methods=['POST'])
  def login():
+  if session.get('admin_id'): return redirect('/admin')
   if request.method=='POST':
-   u=Admin.query.filter_by(username=request.form.get('username')).first()
-   if u and u.is_active and u.check_password(request.form.get('password','')): session.clear(); session['admin_id']=u.id; log('LOGIN',u.username); return redirect('/admin')
+   u=Admin.query.filter_by(username=request.form.get('username','').strip()).first()
+   if u and u.is_active and u.check_password(request.form.get('password','')):
+    session.clear(); session['admin_id']=u.id; log('LOGIN',u.username); return redirect('/admin')
    flash('Username atau password salah.','error')
-  return render_template('login.html')
+  return render_template('admin/login.html')
  @app.post('/admin/logout')
  @admin
- def logout(): session.clear(); return redirect('/admin/login')
+ def logout(): log('LOGOUT',str(session.get('admin_id'))); session.clear(); return redirect('/admin/login')
  @app.get('/admin')
  @admin
- def dashboard(): return render_template('dashboard.html',counts={'Tim':Team.query.count(),'Pemain':Player.query.count(),'Turnamen':Tournament.query.count(),'Pendaftaran':Registration.query.count(),'Menunggu Verifikasi':Registration.query.filter_by(status='Menunggu Verifikasi').count(),'Berita':News.query.count()},logs=Log.query.order_by(Log.id.desc()).limit(10).all())
+ def dashboard():
+  active=Tournament.query.filter(Tournament.status=='Sedang Berlangsung').order_by(Tournament.id.desc()).first()
+  top_teams=Team.query.order_by(Team.rating.desc()).limit(3).all()
+  top_players=calculate('MLBB')['players'][:3]
+  return render_template('admin/dashboard.html',counts={'Pemain':Player.query.count(),'Tim':Team.query.count(),'Turnamen':Tournament.query.count(),'Pertandingan':Result.query.count(),'Menunggu Verifikasi':Registration.query.filter_by(status='Menunggu Verifikasi').count()},logs=Log.query.order_by(Log.id.desc()).limit(8).all(),active=active,top_teams=top_teams,top_players=top_players,games=Game.query.order_by(Game.sort_order).all(),news=News.query.order_by(News.id.desc()).limit(3).all())
+ @app.get('/admin/kompetisi')
+ @admin
+ def admin_competition():
+  return render_template('admin/section.html',section='kompetisi',title='Kompetisi',subtitle='Kelola turnamen, pendaftaran, pertandingan, dan hasil.',cards=[('Turnamen','Buat dan kelola kompetisi','/admin/turnamen/tambah','trophy'),('Pendaftaran','Verifikasi peserta dan roster','/admin/pendaftaran','clipboard'),('Pertandingan','Kelola jadwal dan catatan pertandingan','/admin/pertandingan','swords'),('Hasil','Input, verifikasi, dan publikasikan hasil','/admin/hasil','medal')])
+ @app.get('/admin/komunitas')
+ @admin
+ def admin_community():
+  return render_template('admin/section.html',section='komunitas',title='Komunitas',subtitle='Kelola direktori tim, pemain, dan free agent.',cards=[('Tim','Lihat direktori dan tambah tim','/admin/tim','users'),('Tambah Tim','Daftarkan tim komunitas','/admin/tim/tambah','plus'),('Pemain','Lihat direktori pemain','/admin/pemain','user'),('Free Agent','Pemain yang mencari tim','/admin/free-agent','search')])
+ @app.get('/admin/tim')
+ @admin
+ def admin_teams(): return render_template('admin/table.html',title='Data Tim',subtitle='Direktori tim komunitas BGC.',kind='teams',items=Team.query.order_by(Team.name).all())
+ @app.get('/admin/pemain')
+ @admin
+ def admin_players(): return render_template('admin/table.html',title='Data Pemain',subtitle='Direktori pemain BGC.',kind='players',items=Player.query.order_by(Player.nickname).all())
+ @app.get('/admin/free-agent')
+ @admin
+ def admin_free_agents(): return render_template('admin/table.html',title='Free Agent',subtitle='Pemain yang sedang mencari tim.',kind='freeagents',items=Player.query.filter_by(looking_for_team=True).order_by(Player.nickname).all())
+ @app.get('/admin/pertandingan')
+ @admin
+ def admin_matches(): return render_template('admin/table.html',title='Pertandingan',subtitle='Daftar catatan hasil pertandingan. Input hasil melalui menu Hasil.',kind='matches',items=Result.query.order_by(Result.id.desc()).all())
+ @app.get('/admin/ranking')
+ @admin
+ def admin_ranking():
+  game=request.args.get('game','MLBB'); return render_template('admin/ranking.html',data=calculate(game),games=Game.query.order_by(Game.sort_order).all(),selected=game)
+ @app.get('/admin/publikasi')
+ @admin
+ def admin_publication():
+  return render_template('admin/section.html',section='publikasi',title='Publikasi',subtitle='Kelola berita dan konten yang tampil di website publik.',cards=[('Berita Baru','Tulis dan publikasikan berita','/admin/berita/tambah','news'),('Daftar Berita','Lihat konten yang sudah tersimpan','/admin/berita','list')])
+ @app.get('/admin/berita')
+ @admin
+ def admin_news(): return render_template('admin/table.html',title='Konten Berita',subtitle='Konten berita BGC.',kind='news',items=News.query.order_by(News.id.desc()).all())
+ @app.get('/admin/pengaturan')
+ @admin
+ def admin_settings(): return render_template('admin/settings.html',logs=Log.query.order_by(Log.id.desc()).limit(100).all(),admins=Admin.query.all())
  @app.route('/admin/tim/tambah',methods=['GET','POST'])
  @admin
  def team_add():
@@ -71,13 +111,13 @@ def create_app():
    if f and f.filename:
     try:t.logo_url=upload_team_logo(f,t.name)
     except Exception as e:flash(str(e),'error'); return render_template('team_form.html',games=Game.query.all())
-   db.session.add(t); db.session.commit(); log('TEAM_ADD',t.name); return redirect('/admin')
+   db.session.add(t); db.session.commit(); log('TEAM_ADD',t.name); return redirect('/admin/tim')
   return render_template('team_form.html',games=Game.query.all())
  @app.route('/admin/turnamen/tambah',methods=['GET','POST'])
  @admin
  def tournament_add():
   if request.method=='POST':
-   name=request.form.get('name'); slug=re.sub(r'[^a-z0-9-]+','-',name.lower()).strip('-'); t=Tournament(name=name,slug=slug,game_id=int(request.form.get('game_id')),format=request.form.get('format'),mode=request.form.get('mode'),event_type=request.form.get('event_type'),description=request.form.get('description'),prize=request.form.get('prize'),fee=int(request.form.get('fee') or 0),status=request.form.get('status'),published=request.form.get('published')=='on'); db.session.add(t); db.session.commit(); log('TOURNAMENT_ADD',name); return redirect('/admin')
+   name=request.form.get('name'); slug=re.sub(r'[^a-z0-9-]+','-',name.lower()).strip('-'); t=Tournament(name=name,slug=slug,game_id=int(request.form.get('game_id')),format=request.form.get('format'),mode=request.form.get('mode'),event_type=request.form.get('event_type'),description=request.form.get('description'),prize=request.form.get('prize'),fee=int(request.form.get('fee') or 0),status=request.form.get('status'),published=request.form.get('published')=='on'); db.session.add(t); db.session.commit(); log('TOURNAMENT_ADD',name); return redirect('/admin/kompetisi')
   return render_template('tournament_form.html',games=Game.query.all())
  @app.get('/admin/pendaftaran')
  @admin
@@ -91,12 +131,12 @@ def create_app():
  def admin_results():
   if request.method=='POST':
    r=Result(tournament_id=int(request.form['tournament_id']),game_code=request.form['game_code'],event_type=request.form['event_type'],placement=int(request.form['placement']),team_name=request.form.get('team_name'),players_json=json.dumps([x.strip() for x in request.form.get('players','').splitlines() if x.strip()]),verified=request.form.get('verified')=='on',published=request.form.get('published')=='on'); db.session.add(r); db.session.commit(); log('RESULT_ADD',r.team_name or 'hasil'); return redirect('/admin/hasil')
-  return render_template('admin_results.html',items=Result.query.all(),tournaments=Tournament.query.all())
+  return render_template('admin_results.html',items=Result.query.order_by(Result.id.desc()).all(),tournaments=Tournament.query.all())
  @app.route('/admin/berita/tambah',methods=['GET','POST'])
  @admin
  def news_add():
   if request.method=='POST':
-   title=request.form.get('title'); slug=re.sub(r'[^a-z0-9-]+','-',title.lower()).strip('-'); n=News(title=title,slug=slug,summary=request.form.get('summary'),body=request.form.get('body'),category=request.form.get('category'),published=request.form.get('published')=='on'); db.session.add(n); db.session.commit(); log('NEWS_ADD',title); return redirect('/admin')
+   title=request.form.get('title'); slug=re.sub(r'[^a-z0-9-]+','-',title.lower()).strip('-'); n=News(title=title,slug=slug,summary=request.form.get('summary'),body=request.form.get('body'),category=request.form.get('category'),published=request.form.get('published')=='on'); db.session.add(n); db.session.commit(); log('NEWS_ADD',title); return redirect('/admin/berita')
   return render_template('news_form.html')
  @app.cli.command('init-db')
  def init_db():
