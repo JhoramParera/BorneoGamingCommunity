@@ -1,7 +1,7 @@
 import os,re,json,secrets
 from pathlib import Path
 from functools import wraps
-from flask import Flask,render_template,request,redirect,url_for,flash,session
+from flask import Flask,render_template,request,redirect,url_for,flash,session,send_from_directory
 from config import Config
 from extensions import db,csrf,limiter
 from models import Admin,Log,Game,Team,Player,Tournament,Registration,Result,News
@@ -17,10 +17,15 @@ def create_app():
    if not session.get('admin_id'): return redirect(url_for('login'))
    return fn(*a,**k)
   return w
+ @app.get('/assets/<path:filename>')
+ def assets(filename): return send_from_directory(Path(__file__).parent/'assets',filename)
  @app.get('/')
  def home(): return render_template('home.html',games=Game.query.order_by(Game.sort_order).all(),teams=Team.query.order_by(Team.rating.desc()).limit(4).all(),tournaments=Tournament.query.filter_by(published=True).limit(3).all(),news=News.query.filter_by(published=True).limit(4).all())
  @app.get('/turnamen')
  def tournaments(): return render_template('list.html',title='Turnamen BGC',items=Tournament.query.filter_by(published=True).all(),kind='turnamen',games=Game.query.all())
+ @app.get('/turnamen/<slug>')
+ def tournament_detail(slug):
+  t=Tournament.query.filter_by(slug=slug,published=True).first_or_404(); return render_template('detail.html',item=t)
  @app.get('/tim')
  def teams(): return render_template('list.html',title='Direktori Tim',items=Team.query.all(),kind='tim',games=Game.query.all())
  @app.get('/pemain')
@@ -32,6 +37,10 @@ def create_app():
  def results(): return render_template('results.html',items=Result.query.filter_by(verified=True,published=True).all())
  @app.get('/berita')
  def news(): return render_template('list.html',title='Berita BGC',items=News.query.filter_by(published=True).all(),kind='berita',games=[])
+ @app.route('/kontak',methods=['GET','POST'])
+ def contact():
+  if request.method=='POST': flash('Pesan diterima. Admin BGC akan menindaklanjuti melalui kontak yang diberikan.','success'); return redirect('/kontak')
+  return render_template('contact.html')
  @app.get('/tentang')
  def about(): return render_template('static.html',title='Tentang Kami',body='Borneo Gaming Community — The Community Arena.')
  @app.route('/daftar/<slug>',methods=['GET','POST'])
