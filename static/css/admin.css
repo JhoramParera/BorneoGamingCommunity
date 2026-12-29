@@ -177,3 +177,17 @@ body.admin-body{min-height:100vh;overflow-x:hidden;overflow-y:visible}
 .form-actions{display:flex;justify-content:space-between;gap:10px;margin-top:15px;padding-top:15px;border-top:1px solid #ffffff18}
 @media(max-width:1000px){.tournament-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}.tournament-detail-grid{grid-template-columns:1fr}}
 @media(max-width:650px){.tournament-toolbar{grid-template-columns:1fr}.tournament-detail-hero{grid-template-columns:92px 1fr;padding:13px;gap:12px}.form-grid{grid-template-columns:1fr}.tournament-pagination{align-items:flex-start;flex-direction:column}}
+
+
+/* Database-backed management modules */
+.manager-form{padding:20px;margin:0 0 18px}.manager-form h2,.table-panel h2{margin:0 0 16px;font-size:18px}
+.manager-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.manager-grid label{display:flex;flex-direction:column;gap:7px;color:#d8d3d5;font-size:13px}
+.manager-grid input,.manager-grid select,.manager-grid textarea,.inline-admin-form select,.tournament-toolbar input,.tournament-toolbar select{width:100%;min-width:0;background:#100d0f;color:#f5f2f3;border:1px solid #494044;border-radius:9px;padding:11px 12px;font:inherit}
+.manager-grid input:focus,.manager-grid select:focus,.manager-grid textarea:focus{outline:1px solid #ed263d;border-color:#ed263d}
+.manager-grid .wide{grid-column:1/-1}.manager-grid .check-label,.check-label{display:flex;flex-direction:row;align-items:center;gap:9px}.check-label input{width:auto}
+.manager-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
+.inline-admin-form{display:flex;align-items:center;gap:8px;min-width:210px}.inline-admin-form select{max-width:190px;padding:8px}
+.admin-danger{background:#40121a;color:#ff8995;border:1px solid #9e2636;border-radius:8px;padding:8px 12px;cursor:pointer}
+.admin-panel{margin-bottom:18px}.admin-panel table small{display:block;color:#a49a9f;margin-top:4px}
+@media(max-width:850px){.manager-columns{grid-template-columns:1fr}.manager-grid{grid-template-columns:1fr}.manager-grid .wide{grid-column:auto}.inline-admin-form{flex-wrap:wrap}}
