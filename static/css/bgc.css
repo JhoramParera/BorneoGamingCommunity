@@ -1,5 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800;900&family=Inter:wght@400;500;600;700;800;900&display=swap');
-:root{color-scheme:dark;--bg:#080808;--panel:#151111;--line:rgba(255,255,255,.12);--red:#a6292b;--red2:#e23c3f;--white:#f4f1f1;--muted:#aaa0a0;--max:1160px}
+:root{color-scheme:dark;--bg:#090909;--panel:#111111;--line:#333333;--red:#E50920;--red2:#FF1E38;--white:#FFFFFF;--muted:#B3B3B3;--gold:#D9A441;--green:#16C75A;--surface:#252525;--max:1160px}
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}
 body{margin:0;background:var(--bg);color:var(--white);font:14px Inter,Arial,sans-serif;line-height:1.65;overflow-x:hidden}
 body:before{content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;background:radial-gradient(ellipse at 85% 12%,rgba(142,23,27,.16),transparent 34%),radial-gradient(ellipse at 5% 65%,rgba(85,16,20,.12),transparent 30%)}
@@ -13,7 +13,7 @@ nav{display:flex;align-items:center;gap:clamp(12px,2vw,23px);font-size:11px;font
 .hero h1,.page h1{font:900 clamp(56px,7vw,92px)/.93 'Barlow Condensed',Impact,sans-serif;letter-spacing:-.025em;margin:24px 0;color:var(--white)}
 .hero em,.page em,.section em{font-style:normal;color:var(--red2)}.hero p,.page p{color:#bcb4b4;max-width:520px;line-height:1.85}
 .hero>img{width:min(100%,460px);justify-self:center;filter:drop-shadow(0 22px 55px rgba(153,20,26,.28))}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 19px;margin:9px 7px 8px 0;background:linear-gradient(110deg,#861d21,#c32e33);border:1px solid #d13b40;color:white;font-weight:900;font-size:11px;letter-spacing:.06em;cursor:pointer;transition:transform .2s,filter .2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.22);color:#eee}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:12px;padding:13px 19px;margin:9px 7px 8px 0;background:linear-gradient(110deg,#B7071A,#E50920);border:1px solid #FF1E38;color:white;font-weight:900;font-size:11px;letter-spacing:.06em;cursor:pointer;transition:transform .2s,filter .2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.15)}.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.22);color:#eee}
 .section,.page{padding:76px 0 82px}.section h2{font:900 clamp(38px,5vw,58px)/1 'Barlow Condensed',Impact,sans-serif;letter-spacing:-.02em;margin:15px 0 24px}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}
 .card{background:linear-gradient(145deg,#1b1414,#100e0e);border:1px solid var(--line);padding:23px;min-width:0;position:relative;transition:transform .2s,border-color .2s,background .2s}.card:hover{transform:translateY(-3px);border-color:rgba(226,60,63,.55);background:linear-gradient(145deg,#211516,#100e0e)}
