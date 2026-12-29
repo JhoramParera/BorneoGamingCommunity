@@ -90,7 +90,7 @@ def create_app():
   for item in items:
    try: item.extra_data=json.loads(item.extra_json or '{}')
    except Exception: item.extra_data={}
-  return render_template('admin/tournament_list.html',items=items,games=Game.query.order_by(Game.sort_order).all(),query=query,selected_game=game,selected_status=status,selected_mode=mode,page=page,pages=pages,total=total,
+  return render_template('admin/tournament_list.html',items=items,games=Game.query.order_by(Game.sort_order).all(),participant_counts={item.id:Registration.query.filter_by(tournament_id=item.id).count() for item in items},query=query,selected_game=game,selected_status=status,selected_mode=mode,page=page,pages=pages,total=total,
    total_tournaments=Tournament.query.count(),
    active_registrations=Registration.query.filter(Registration.status!='Ditolak').count(),
    ongoing=Tournament.query.filter_by(status='Sedang Berlangsung').count(),
