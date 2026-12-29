@@ -86,6 +86,9 @@ def create_app():
   pages=max(1,(total+9)//10)
   page=min(page,pages)
   items=q.order_by(Tournament.id.desc()).offset((page-1)*10).limit(10).all()
+  for item in items:
+   try: item.extra_data=json.loads(item.extra_json or '{}')
+   except Exception: item.extra_data={}
   return render_template('admin/tournament_list.html',items=items,games=Game.query.order_by(Game.sort_order).all(),query=query,selected_game=game,selected_status=status,selected_mode=mode,page=page,pages=pages,total=total,
    total_tournaments=Tournament.query.count(),
    active_registrations=Registration.query.filter(Registration.status!='Ditolak').count(),
@@ -97,7 +100,9 @@ def create_app():
   item=Tournament.query.get_or_404(tournament_id)
   registrations=Registration.query.filter_by(tournament_id=item.id).order_by(Registration.id.desc()).all()
   results=Result.query.filter_by(tournament_id=item.id).order_by(Result.placement).all()
-  return render_template('admin/tournament_detail.html',item=item,registrations=registrations,results=results)
+  try: extra=json.loads(item.extra_json or '{}')
+  except Exception: extra={}
+  return render_template('admin/tournament_detail.html',item=item,extra=extra,registrations=registrations,results=results)
  @app.get('/admin/turnamen')
  @admin
  def admin_tournaments():
@@ -189,7 +194,7 @@ def create_app():
  @admin
  def tournament_add():
   if request.method=='POST':
-   name=request.form.get('name'); slug=re.sub(r'[^a-z0-9-]+','-',name.lower()).strip('-'); t=Tournament(name=name,slug=slug,game_id=int(request.form.get('game_id')),format=request.form.get('format'),mode=request.form.get('mode'),event_type=request.form.get('event_type'),description=request.form.get('description'),prize=request.form.get('prize'),fee=int(request.form.get('fee') or 0),status=request.form.get('status'),published=request.form.get('published')=='on'); db.session.add(t); db.session.commit(); log('TOURNAMENT_ADD',name); return redirect('/admin/kompetisi')
+   name=request.form.get('name'); slug=re.sub(r'[^a-z0-9-]+','-',name.lower()).strip('-'); extra={k:v for k,v in request.form.items() if k.startswith(('reg_','event_','capacity_','location_','rule_','prize_','tech_','poster_'))}; t=Tournament(name=name,slug=slug,game_id=int(request.form.get('game_id')),format=request.form.get('format'),mode=request.form.get('mode'),event_type=request.form.get('event_type'),description=request.form.get('description'),prize=request.form.get('prize'),fee=int(request.form.get('fee') or 0),status=request.form.get('status'),published=request.form.get('published')=='on',extra_json=json.dumps(extra,ensure_ascii=False)); db.session.add(t); db.session.commit(); log('TOURNAMENT_ADD',name); return redirect('/admin/turnamen/'+str(t.id))
   return render_template('tournament_form.html',games=Game.query.all())
  @app.get('/admin/pendaftaran')
  @admin
@@ -224,6 +229,8 @@ def create_app():
   u=Admin(username=name); u.set_password(pw); db.session.add(u); db.session.commit(); print('Admin created.')
  with app.app_context():
   db.create_all()
+  if 'extra_json' not in [c['name'] for c in inspect(db.engine).get_columns('tournament')]:
+   with db.engine.begin() as conn: conn.execute(text("ALTER TABLE tournament ADD COLUMN extra_json TEXT DEFAULT '{}'"))
   if not Game.query.first():
    for i,(c,n,a) in enumerate(GAMES):db.session.add(Game(code=c,name=n,active=bool(a),sort_order=i+1))
    db.session.commit()
