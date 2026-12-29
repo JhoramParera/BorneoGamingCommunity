@@ -72,7 +72,7 @@ def match_delete(item_id):
 
 @bp.get('/hasil')
 def results():
-    return page('Manajemen Hasil','Input dan verifikasi hasil resmi. Hanya hasil terverifikasi dan dipublikasikan yang masuk ranking.','results',items=Result.query.order_by(Result.id.desc()).all(),tournaments=Tournament.query.order_by(Tournament.name).all())
+    return page('Manajemen Hasil','Input dan verifikasi hasil resmi. Hanya hasil terverifikasi dan dipublikasikan yang masuk ranking.','results',items=Result.query.order_by(Result.id.desc()).all(),tournaments=Tournament.query.order_by(Tournament.name).all(),games=Game.query.order_by(Game.sort_order).all())
 
 @bp.post('/hasil/simpan')
 def result_save():
