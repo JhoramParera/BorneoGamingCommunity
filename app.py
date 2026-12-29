@@ -98,6 +98,35 @@ def create_app():
   registrations=Registration.query.filter_by(tournament_id=item.id).order_by(Registration.id.desc()).all()
   results=Result.query.filter_by(tournament_id=item.id).order_by(Result.placement).all()
   return render_template('admin/tournament_detail.html',item=item,registrations=registrations,results=results)
+ @app.get('/admin/turnamen')
+ @admin
+ def admin_tournaments():
+  query=request.args.get('q','').strip()
+  game=request.args.get('game','')
+  status=request.args.get('status','')
+  mode=request.args.get('mode','')
+  page=max(1,int(request.args.get('page',1) or 1))
+  q=Tournament.query
+  if query: q=q.filter(Tournament.name.ilike('%'+query+'%'))
+  if game: q=q.filter(Tournament.game_id==int(game))
+  if status: q=q.filter(Tournament.status==status)
+  if mode: q=q.filter(Tournament.mode==mode)
+  total=q.count()
+  pages=max(1,(total+9)//10)
+  page=min(page,pages)
+  items=q.order_by(Tournament.id.desc()).offset((page-1)*10).limit(10).all()
+  return render_template('admin/tournament_list.html',items=items,games=Game.query.order_by(Game.sort_order).all(),query=query,selected_game=game,selected_status=status,selected_mode=mode,page=page,pages=pages,total=total,
+   total_tournaments=Tournament.query.count(),
+   active_registrations=Registration.query.filter(Registration.status!='Ditolak').count(),
+   ongoing=Tournament.query.filter_by(status='Sedang Berlangsung').count(),
+   completed=Tournament.query.filter_by(status='Selesai').count())
+ @app.get('/admin/turnamen/<int:tournament_id>')
+ @admin
+ def admin_tournament_detail(tournament_id):
+  item=Tournament.query.get_or_404(tournament_id)
+  registrations=Registration.query.filter_by(tournament_id=item.id).order_by(Registration.id.desc()).all()
+  results=Result.query.filter_by(tournament_id=item.id).order_by(Result.placement).all()
+  return render_template('admin/tournament_detail.html',item=item,registrations=registrations,results=results)
  @app.get('/admin/kompetisi')
  @admin
  def admin_competition():
