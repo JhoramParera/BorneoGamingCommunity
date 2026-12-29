@@ -186,6 +186,83 @@ def create_app():
   if request.method=='POST':
    title=request.form.get('title'); slug=re.sub(r'[^a-z0-9-]+','-',title.lower()).strip('-'); n=News(title=title,slug=slug,summary=request.form.get('summary'),body=request.form.get('body'),category=request.form.get('category'),published=request.form.get('published')=='on'); db.session.add(n); db.session.commit(); log('NEWS_ADD',title); return redirect('/admin/berita')
   return render_template('news_form.html')
+
+ @app.route('/admin/import-bkb-season3',methods=['GET','POST'])
+ @admin
+ def import_bkb_season3():
+  if request.method=='POST':
+   from openpyxl import load_workbook
+   from werkzeug.utils import secure_filename
+   import io
+   sheet=request.files.get('spreadsheet')
+   poster=request.files.get('poster')
+   if not sheet or not sheet.filename.lower().endswith('.xlsx'):
+    flash('Pilih file Excel .xlsx yang benar.','error'); return redirect(request.path)
+   game=Game.query.filter_by(code='MLBB').first()
+   if not game:
+    flash('Game MLBB belum tersedia di katalog.','error'); return redirect(request.path)
+   slug='bkb-tournament-mlbb-season-3-kubar-2026'
+   t=Tournament.query.filter_by(slug=slug).first()
+   if not t:
+    poster_url=''
+    if poster and poster.filename:
+     folder=Path(app.static_folder)/'uploads'; folder.mkdir(parents=True,exist_ok=True)
+     ext=Path(secure_filename(poster.filename)).suffix.lower()
+     if ext not in ['.png','.jpg','.jpeg','.webp']:
+      flash('Poster harus PNG, JPG, JPEG, atau WEBP.','error'); return redirect(request.path)
+     filename='bkb-mlbb-season-3-2026'+ext; poster.save(str(folder/filename)); poster_url='/static/uploads/'+filename
+    extra={
+     'category':'Kompetisi Utama','competition_type':'offline',
+     'registration_start':'2026-12-26','registration_end':'2026-12-29',
+     'event_start':'2026-12-30','event_end':'2026-12-31',
+     'location':'TGM Business Center, Kabupaten Kutai Barat',
+     'capacity':'64 Tim','team_count':'19','registered_players':'107',
+     'prize_1':'Rp4.000.000 + Trofi + Sertifikat',
+     'prize_2':'Rp3.000.000 + Trofi + Sertifikat',
+     'prize_3':'Rp2.000.000 + Trofi + Sertifikat',
+     'prize_4':'Rp1.000.000 + Trofi + Sertifikat',
+     'prize_5_16':'Rp500.000 + Sertifikat',
+     'poster_url':poster_url,
+     'rules_summary':'Kompetisi MLBB format Squad, offline. Pendaftaran gratis. Kuota maksimal 64 tim.'
+    }
+    t=Tournament(name='BKB Tournament Mobile Legends Season 3',slug=slug,game_id=game.id,event_type='offline',mode='Offline',format='Squad 5 pemain + cadangan',description='BKB Tournament Mobile Legends Season 3 tingkat Kabupaten Kutai Barat. Diselenggarakan di TGM Business Center pada 30–31 Desember 2026.',prize='Juara 1 Rp4.000.000; Juara 2 Rp3.000.000; Juara 3 Rp2.000.000; Juara 4 Rp1.000.000; Juara 5–16 Rp500.000.',fee=0,status='Pendaftaran Ditutup',published=True,extra_json=json.dumps(extra,ensure_ascii=False))
+    db.session.add(t); db.session.flush()
+   try:
+    book=load_workbook(io.BytesIO(sheet.read()),read_only=True,data_only=True)
+    ws=book['Data Pendaftaran'] if 'Data Pendaftaran' in book.sheetnames else book.active
+    headers=[str(x or '').strip() for x in next(ws.iter_rows(min_row=1,max_row=1,values_only=True))]
+    col={name:i for i,name in enumerate(headers)}
+    created=0; skipped=0
+    for row in ws.iter_rows(min_row=2,values_only=True):
+     team_name=str(row[0] or '').strip() if row else ''
+     if not team_name: continue
+     exists=Registration.query.filter_by(tournament_id=t.id,team_name=team_name).first()
+     if exists: skipped+=1; continue
+     roster=[]
+     for head,i in col.items():
+      if ' - IGN MLBB' not in head: continue
+      prefix=head.split(' - IGN MLBB')[0]
+      ign=str(row[i] or '').strip() if i<len(row) and row[i] else ''
+      if not ign: continue
+      def val(suffix):
+       j=col.get(prefix+' - '+suffix)
+       return str(row[j]).strip() if j is not None and j<len(row) and row[j] not in (None,'') else ''
+      roster.append({'nickname':ign,'user_id':val('User ID'),'server_id':val('Server ID'),'role':val('Role')})
+     if not roster: continue
+     code='BKB-S3-'+re.sub(r'[^A-Z0-9]+','-',team_name.upper()).strip('-')[:18]
+     if Registration.query.filter_by(code=code).first(): code+='-'+secrets.token_hex(2).upper()
+     db.session.add(Registration(code=code,tournament_id=t.id,team_name=team_name,captain_name=roster[0]['nickname'],region='Kabupaten Kutai Barat',players_json=json.dumps(roster,ensure_ascii=False),status='Menunggu Verifikasi'))
+     created+=1
+    db.session.commit()
+    log('BKB_S3_IMPORT',f'{created} tim diimpor; {skipped} tim dilewati karena sudah ada.')
+    flash(f'Impor selesai: {created} tim baru, {skipped} tim sudah ada. Semua pendaftaran berstatus Menunggu Verifikasi.','success')
+    return redirect('/admin/pendaftaran')
+   except Exception as exc:
+    db.session.rollback()
+    flash('Impor gagal. Periksa format Excel dan coba lagi.','error')
+    app.logger.exception('BKB Season 3 import failed: %s',exc)
+    return redirect(request.path)
+  return render_template('admin/import_bkb.html')
  @app.cli.command('init-db')
  def init_db():
   db.create_all()
