@@ -1,1 +1,97 @@
-{% extends 'base.html' %}{% block title %}Beranda{% endblock %}{% block content %}<section class="hero wrap"><div><small>THE COMMUNITY ARENA · BORNEO</small><h1>MORE THAN<br><em>JUST A GAME.</em></h1><p>Ruang gamer Borneo untuk bertemu, berkembang, membangun tim, dan menunjukkan kemampuan.</p><a class="btn" href="/turnamen">Jelajahi Turnamen ↗</a> <a class="btn ghost" href="/ranking">Lihat Ranking</a></div><img src="/assets/bgc-logo-transparent.webp" alt="BGC"></section><section class="wrap section"><small>01 / COMPETITIVE GAMES</small><h2>CHOOSE YOUR <em>BATTLEFIELD.</em></h2><div class="grid">{% for g in games %}<a class="card" href="/turnamen?game={{g.code}}"><small>{{g.code}}</small><h3>{{g.name}}</h3><span>{{'ACTIVE' if g.active else 'COMING SOON'}}</span></a>{% endfor %}</div></section><section class="wrap section"><small>02 / TOURNAMENT ARENA</small><div class="grid">{% for t in tournaments %}<a class="card" href="/daftar/{{t.slug}}"><h3>{{t.name}}</h3><p>{{t.game.name}} · {{t.status}}</p></a>{% else %}<p>Belum ada turnamen dipublikasikan.</p>{% endfor %}</div></section><section class="wrap section"><small>03 / TEAM SPOTLIGHT</small><div class="grid">{% for t in teams %}<a class="card" href="/tim"><img class="crest" src="{{t.logo_url or '/static/team-default.svg'}}"><h3>{{t.name}}</h3><p>{{t.game.name}} · {{t.rating}} PTS</p></a>{% else %}<p>Belum ada tim.</p>{% endfor %}</div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+<section class="hero wrap" id="beranda">
+  <div>
+    <small>THE BORNEO GAMING COMMUNITY</small>
+    <h1>LEBIH DARI<br><em>SEKADAR</em><br>BERMAIN.</h1>
+    <p>Satu ruang untuk gamer Borneo bertemu, berkembang, membangun tim, berkompetisi, dan mencatat prestasi.</p>
+    <a class="btn" href="/turnamen">JELAJAHI KOMPETISI ↗</a>
+    <a class="btn ghost" href="/ranking">LIHAT PERINGKAT</a>
+    <p class="hero-note">PLAY TOGETHER. GROW TOGETHER. · ROOTED IN BORNEO.</p>
+  </div>
+  <img src="/assets/bgc-logo-transparent.webp" alt="Logo Borneo Gaming Community">
+</section>
+
+<section class="section wrap" id="tentang">
+  <small>01 / TENTANG KAMI</small>
+  <h2>RUANG TUMBUH <em>KOMUNITAS.</em></h2>
+  <p class="section-intro">BGC bukan hanya tempat berkumpul. Kami membangun ekosistem agar pemain, tim, dan penyelenggara dapat saling terhubung, berkembang, dan berkompetisi secara sehat.</p>
+  <div class="grid">
+    <article class="card"><small>01 / OPEN COMMUNITY</small><h3>TERBUKA</h3><p>Ruang bagi pemain dan komunitas lintas game di Borneo.</p></article>
+    <article class="card"><small>02 / COMPETITIVE</small><h3>KOMPETITIF</h3><p>Mendorong pertandingan yang sportif dan terorganisasi.</p></article>
+    <article class="card"><small>03 / GROW TOGETHER</small><h3>BERKEMBANG</h3><p>Mencatat perjalanan, pengalaman, dan prestasi komunitas.</p></article>
+  </div>
+</section>
+
+<section class="section wrap" id="games">
+  <small>02 / EKOSISTEM GAME</small>
+  <h2>MAIN DI GAME. <em>SATU KOMUNITAS.</em></h2>
+  <div class="grid">
+    {% for g in games %}
+    <a class="card" href="/turnamen?game={{g.code}}"><small>{{g.code}}</small><h3>{{g.name}}</h3><span>{{'GAME AKTIF' if g.active else 'SEGERA HADIR'}}</span></a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="section wrap" id="kompetisi">
+  <small>03 / TOURNAMENT ARENA</small>
+  <h2>WAKTUNYA <em>UNJUK GIGI.</em></h2>
+  <div class="grid">
+    {% for t in tournaments %}
+    <a class="card" href="/turnamen/{{t.slug}}"><small>{{t.game.name}} · {{t.mode or 'Kompetisi'}}</small><h3>{{t.name}}</h3><p>{{t.status}}{% if t.prize %} · Hadiah {{t.prize}}{% endif %}</p><span>LIHAT DETAIL ↗</span></a>
+    {% else %}
+    <article class="card"><h3>AGENDA BERIKUTNYA</h3><p>Belum ada turnamen yang dipublikasikan. Pantau halaman ini untuk pengumuman resmi.</p></article>
+    {% endfor %}
+  </div>
+  <a class="btn" href="/turnamen">LIHAT SEMUA KOMPETISI ↗</a>
+</section>
+
+<section class="section wrap" id="peringkat">
+  <small>04 / BGC COMPETITIVE RANKING</small>
+  <h2>BUKTI PRESTASI. <em>PUNYA PERINGKAT.</em></h2>
+  <p class="section-intro">Poin diberikan berdasarkan hasil akhir kompetisi yang telah diverifikasi. Peringkat tim dan pemain dicatat berdasarkan roster juara.</p>
+  <div class="grid">
+    <article class="card"><small>TEAM RATING · MLBB</small><h3>PERINGKAT TIM</h3>
+      {% for name,points in ranking.teams[:5] %}<div class="row"><span>#{{loop.index}} · {{name}}</span><b>{{points}} PTS</b></div>{% else %}<p>Belum ada hasil terverifikasi.</p>{% endfor %}
+    </article>
+    <article class="card"><small>PLAYER RATING · MLBB</small><h3>PERINGKAT PEMAIN</h3>
+      {% for name,points in ranking.players[:5] %}<div class="row"><span>#{{loop.index}} · {{name}}</span><b>{{points}} PTS</b></div>{% else %}<p>Belum ada hasil terverifikasi.</p>{% endfor %}
+    </article>
+    <article class="card"><small>RATING SYSTEM</small><h3>SISTEM POIN</h3>
+      <p><b>Kompetisi Utama / Offline:</b> #1 10, #2 5, #3 3, #4 2, #5–8 1 poin.</p>
+      <p><b>Fast Tournament:</b> #1 5, #2 3, #3 2, #4 1 poin.</p>
+      <a href="/ranking">LIHAT LEADERBOARD ↗</a>
+    </article>
+  </div>
+</section>
+
+<section class="section wrap" id="komunitas">
+  <small>05 / TEAM SPOTLIGHT</small>
+  <h2>KENALI <em>BARISAN TIM.</em></h2>
+  <div class="grid">
+    {% for t in teams %}
+    <a class="card" href="/tim"><img class="crest" src="{{t.logo_url or '/static/team-default.svg'}}" alt="Logo {{t.name}}"><h3>{{t.name}}</h3><p>{{t.game.name}} · {{t.tier}} · {{t.rating}} PTS</p></a>
+    {% else %}<article class="card"><p>Direktori tim akan ditampilkan setelah data tersedia.</p></article>{% endfor %}
+  </div>
+  <a class="btn ghost" href="/tim">JELAJAHI DIREKTORI TIM</a>
+</section>
+
+<section class="section wrap" id="berita">
+  <small>06 / UPDATE KOMUNITAS</small>
+  <h2>KABAR DARI <em>BORNEO.</em></h2>
+  <div class="grid">
+    {% for item in news %}
+    <a class="card" href="/berita"><small>{{item.category or 'UPDATE BGC'}}</small><h3>{{item.title}}</h3><p>{{item.summary}}</p></a>
+    {% else %}<article class="card"><p>Belum ada kabar terbaru. Update komunitas akan muncul di sini.</p></article>{% endfor %}
+  </div>
+  <a class="btn ghost" href="/berita">SEMUA BERITA</a>
+</section>
+
+<section class="section wrap join-panel">
+  <small>YOUR COMMUNITY. YOUR GAME.</small>
+  <h2>JADILAH BAGIAN DARI <em>GERAKAN.</em></h2>
+  <p>Ikuti perkembangan kompetisi, temukan tim, dan tumbuh bersama komunitas gaming Borneo.</p>
+  <a class="btn" href="/kontak">HUBUNGI BGC ↗</a>
+</section>
+{% endblock %}
