@@ -22,7 +22,7 @@ def create_app():
  @app.get('/assets/<path:filename>')
  def assets(filename): return send_from_directory(Path(__file__).parent/'assets',filename)
  @app.get('/')
- def home(): return render_template('home.html',games=Game.query.order_by(Game.sort_order).all(),teams=Team.query.order_by(Team.rating.desc()).limit(4).all(),tournaments=Tournament.query.filter_by(published=True).limit(3).all(),news=News.query.filter_by(published=True).limit(4).all())
+ def home(): return render_template('home.html',games=Game.query.order_by(Game.sort_order).all(),teams=Team.query.order_by(Team.rating.desc()).limit(4).all(),tournaments=Tournament.query.filter_by(published=True).limit(3).all(),news=News.query.filter_by(published=True).limit(4).all(),ranking=calculate('MLBB'))
  @app.get('/turnamen')
  def tournaments(): return render_template('list.html',title='Turnamen BGC',items=Tournament.query.filter_by(published=True).all(),kind='turnamen',games=Game.query.all())
  @app.get('/turnamen/<slug>')
