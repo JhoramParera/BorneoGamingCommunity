@@ -1,0 +1,30 @@
+{% extends 'admin/base.html' %}
+{% block title %}Manajemen Turnamen{% endblock %}
+{% block page_heading %}Manajemen Turnamen{% endblock %}
+{% block content %}
+<div class="admin-page-heading"><div><span class="eyebrow">BGC ADMIN / KOMPETISI / TURNAMEN</span><h1>Manajemen <em>Turnamen</em></h1><p>Kelola kompetisi, jadwal, peserta, hadiah, dan status publikasi.</p></div><div class="tournament-actions"><a class="admin-secondary" href="#" id="exportTournaments">⇩ Export Data</a><a class="admin-primary" href="/admin/turnamen/tambah">＋ Tambah Turnamen</a></div></div>
+<section class="competition-stats">
+ <article class="competition-stat"><span class="stat-icon">🏆</span><div><strong>{{total_tournaments}}</strong><small>Total Turnamen</small></div></article>
+ <article class="competition-stat"><span class="stat-icon">♟</span><div><strong>{{active_registrations}}</strong><small>Pendaftaran Aktif</small></div></article>
+ <article class="competition-stat"><span class="stat-icon">◷</span><div><strong>{{ongoing}}</strong><small>Turnamen Berlangsung</small></div></article>
+ <article class="competition-stat"><span class="stat-icon">✓</span><div><strong>{{completed}}</strong><small>Turnamen Selesai</small></div></article>
+</section>
+<form class="tournament-toolbar" method="get">
+ <input type="search" name="q" value="{{query}}" placeholder="⌕ Cari nama turnamen...">
+ <select name="game"><option value="">Semua Game</option>{% for g in games %}<option value="{{g.id}}" {% if selected_game|string==g.id|string %}selected{% endif %}>{{g.code}}</option>{% endfor %}</select>
+ <select name="status"><option value="">Semua Status</option>{% for s in ['Segera Dibuka','Pendaftaran Dibuka','Pendaftaran Ditutup','Sedang Berlangsung','Selesai'] %}<option {% if selected_status==s %}selected{% endif %}>{{s}}</option>{% endfor %}</select>
+ <select name="mode"><option value="">Semua Mode</option>{% for m in ['Online','Offline','Hybrid'] %}<option {% if selected_mode==m %}selected{% endif %}>{{m}}</option>{% endfor %}</select>
+ <button class="admin-primary" type="submit">Terapkan</button>
+</form>
+<div class="admin-panel table-panel tournament-table">
+ <div class="table-toolbar"><b>Daftar Turnamen <span class="status-pill">{{total}} data</span></b><a href="/admin/kompetisi" class="small-action">Ringkasan Kompetisi →</a></div>
+ <div class="table-scroll"><table><thead><tr><th>No</th><th>Poster</th><th>Nama Turnamen</th><th>Game</th><th>Jadwal</th><th>Status</th><th>Peserta</th><th>Hadiah</th><th>Aksi</th></tr></thead><tbody>
+ {% for item in items %}<tr><td>{{(page-1)*10+loop.index}}</td><td><div class="tournament-poster" style="display:grid;place-items:center;color:#ef3348;font-weight:900">BGC</div></td><td><div class="tournament-title-cell"><b>{{item.name}}</b><small>{{item.format or 'Format belum diatur'}} · {{item.mode or 'Mode belum diatur'}}</small></div></td><td><b>{{item.game.code if item.game else '—'}}</b></td><td>{{item.extra_data.get('event_start','Belum diatur')}}{% if item.extra_data.get('event_end') %} – {{item.extra_data.get('event_end')}}{% endif %}</td><td><span class="competition-status {% if item.status=='Sedang Berlangsung' %}running{% elif item.status=='Pendaftaran Dibuka' %}open{% elif item.status=='Segera Dibuka' %}soon{% endif %}">{{item.status or 'Draft'}}</span></td><td>{{item.registrations|length if item.registrations is defined else '—'}} / {{item.extra_data.get('capacity_team','—')}}</td><td>{{item.prize or '—'}}</td><td><a class="competition-detail" href="/admin/turnamen/{{item.id}}">Detail →</a></td></tr>
+ {% else %}<tr><td colspan="9" class="table-empty">Tidak ada turnamen yang cocok dengan filter. <a class="small-action" href="/admin/turnamen/tambah">Buat turnamen baru →</a></td></tr>{% endfor %}
+ </tbody></table></div>
+</div>
+<div class="tournament-pagination"><span>Menampilkan {{(page-1)*10+1 if total else 0}}–{{[page*10,total]|min}} dari {{total}} turnamen</span><div class="pagination-links">{% if page>1 %}<a href="?q={{query|urlencode}}&game={{selected_game}}&status={{selected_status}}&mode={{selected_mode}}&page={{page-1}}">‹</a>{% endif %}{% for p in range(1,pages+1) %}{% if p<=5 or p==pages %}<a class="{% if p==page %}current{% endif %}" href="?q={{query|urlencode}}&game={{selected_game}}&status={{selected_status}}&mode={{selected_mode}}&page={{p}}">{{p}}</a>{% endif %}{% endfor %}{% if page<pages %}<a href="?q={{query|urlencode}}&game={{selected_game}}&status={{selected_status}}&mode={{selected_mode}}&page={{page+1}}">›</a>{% endif %}</div></div>
+<script>
+document.getElementById('exportTournaments')?.addEventListener('click',e=>{e.preventDefault();const rows=[...document.querySelectorAll('.tournament-table tr')].map(r=>[...r.querySelectorAll('th,td')].map(c=>'"'+c.innerText.replaceAll('"','""').replaceAll('\n',' ')+'"').join(','));const blob=new Blob(['\\ufeff'+rows.join('\n')],{type:'text/csv;charset=utf-8;'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='BGC-Turnamen.csv';a.click();URL.revokeObjectURL(a.href);});
+</script>
+{% endblock %}
