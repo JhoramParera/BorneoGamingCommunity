@@ -5,7 +5,7 @@ from sqlalchemy import inspect,text
 from flask import Flask,render_template,request,redirect,url_for,flash,session,send_from_directory
 from config import Config
 from extensions import db,csrf,limiter
-from models import Admin,Log,Game,Team,Player,Tournament,Registration,Result,News
+from models import Admin,Log,Game,Team,Player,Tournament,Registration,Result,News,SiteSetting
 from services.ranking_service import calculate
 from services.upload_service import upload_team_logo
 from admin_operations import bp as admin_ops_bp
@@ -48,6 +48,9 @@ def create_app():
  @app.route('/daftar/<slug>',methods=['GET','POST'])
  def register(slug):
   t=Tournament.query.filter_by(slug=slug,published=True).first_or_404()
+  public_registration=SiteSetting.query.filter_by(key='public_registration').first()
+  if public_registration and public_registration.value!='1':
+   flash('Pendaftaran publik sedang dinonaktifkan oleh administrator.','error'); return redirect('/turnamen')
   if request.method=='POST':
    r=Registration(code='BGC-'+secrets.token_hex(4).upper(),tournament_id=t.id,team_name=request.form.get('team_name'),captain_name=request.form.get('captain_name'),whatsapp=request.form.get('whatsapp'),region=request.form.get('region'),players_json=json.dumps([x.strip() for x in request.form.get('players','').splitlines() if x.strip()])); db.session.add(r); db.session.commit(); return render_template('success.html',entry=r)
   return render_template('register.html',item=t)
