@@ -72,7 +72,20 @@ def create_app():
  @app.get('/admin/kompetisi')
  @admin
  def admin_competition():
-  return render_template('admin/section.html',section='kompetisi',title='Kompetisi',subtitle='Kelola turnamen, pendaftaran, pertandingan, dan hasil.',cards=[('Turnamen','Buat dan kelola kompetisi','/admin/turnamen/tambah','trophy'),('Pendaftaran','Verifikasi peserta dan roster','/admin/pendaftaran','clipboard'),('Pertandingan','Kelola jadwal dan catatan pertandingan','/admin/pertandingan','swords'),('Hasil','Input, verifikasi, dan publikasikan hasil','/admin/hasil','medal')])
+  tournaments=Tournament.query.order_by(Tournament.id.desc()).limit(5).all()
+  total_registrations=Registration.query.filter(Registration.status!='Ditolak').count()
+  game_stats=[]
+  for game in Game.query.order_by(Game.sort_order).all():
+   game_stats.append({'game':game,'count':Tournament.query.filter_by(game_id=game.id).count()})
+  activity=Log.query.order_by(Log.id.desc()).limit(5).all()
+  return render_template('admin/competition.html',
+   total_tournaments=Tournament.query.count(),
+   active_registrations=total_registrations,
+   total_matches=Result.query.count(),
+   total_results=Result.query.count(),
+   tournaments=tournaments,
+   game_stats=game_stats,
+   activity=activity)
  @app.get('/admin/komunitas')
  @admin
  def admin_community():
