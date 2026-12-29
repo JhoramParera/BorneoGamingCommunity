@@ -1,7 +1,7 @@
 import json
 from functools import wraps
 from flask import Blueprint, render_template, request, redirect, url_for, session, flash
-from werkzeug.security import check_password_hash
+from sqlalchemy import or_
 from extensions import db
 from models import Admin, Log, Game, Team, Player, Tournament, Registration, Result, News, Match, SiteSetting
 from services.ranking_service import calculate
@@ -24,7 +24,7 @@ def page(title, subtitle, kind, **kwargs):
 def registrations():
     q=request.args.get('q','').strip(); status=request.args.get('status',''); tid=request.args.get('tournament','')
     query=Registration.query
-    if q: query=query.filter(db.or_(Registration.code.ilike('%'+q+'%'),Registration.team_name.ilike('%'+q+'%'),Registration.captain_name.ilike('%'+q+'%')))
+    if q: query=query.filter(or_(Registration.code.ilike('%'+q+'%'),Registration.team_name.ilike('%'+q+'%'),Registration.captain_name.ilike('%'+q+'%')))
     if status: query=query.filter_by(status=status)
     if tid:
         try: query=query.filter_by(tournament_id=int(tid))
