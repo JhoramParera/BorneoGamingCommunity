@@ -23,3 +23,8 @@ class Result(db.Model):
  id=db.Column(db.Integer,primary_key=True); tournament_id=db.Column(db.Integer,db.ForeignKey('tournament.id')); game_code=db.Column(db.String(20)); event_type=db.Column(db.String(20)); placement=db.Column(db.Integer); team_name=db.Column(db.String(120)); players_json=db.Column(db.Text,default='[]'); verified=db.Column(db.Boolean,default=False); published=db.Column(db.Boolean,default=False); tournament=db.relationship('Tournament')
 class News(db.Model):
  id=db.Column(db.Integer,primary_key=True); slug=db.Column(db.String(180),unique=True); title=db.Column(db.String(200)); summary=db.Column(db.Text); body=db.Column(db.Text); category=db.Column(db.String(80)); published=db.Column(db.Boolean,default=False)
+
+class Match(db.Model):
+ id=db.Column(db.Integer,primary_key=True); tournament_id=db.Column(db.Integer,db.ForeignKey('tournament.id'),nullable=False); round_name=db.Column(db.String(80)); match_no=db.Column(db.Integer,default=1); scheduled_at=db.Column(db.String(40)); participant_a=db.Column(db.String(120)); participant_b=db.Column(db.String(120)); score_a=db.Column(db.Integer,default=0); score_b=db.Column(db.Integer,default=0); winner=db.Column(db.String(120)); status=db.Column(db.String(30),default='Terjadwal'); notes=db.Column(db.Text); tournament=db.relationship('Tournament')
+class SiteSetting(db.Model):
+ id=db.Column(db.Integer,primary_key=True); key=db.Column(db.String(100),unique=True,nullable=False); value=db.Column(db.Text,default='')
