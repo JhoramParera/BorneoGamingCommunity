@@ -1,0 +1,16 @@
+{% extends 'admin/base.html' %}
+{% block title %}Impor BKB Tournament Season 3{% endblock %}
+{% block page_heading %}Impor BKB Tournament Season 3{% endblock %}
+{% block content %}
+<div class="admin-page-heading"><div><span class="eyebrow">BGC ADMIN / IMPOR DATA</span><h1>Impor <em>BKB Tournament Season 3</em></h1><p>Masukkan poster dan rekap pendaftaran Excel ke database BGC.</p></div></div>
+<section class="admin-panel manager-form">
+ <div class="empty-state compact"><b>Data yang akan dibuat</b><small>BKB Tournament Mobile Legends Season 3 · Kompetisi Utama · Offline · TGM Business Center · 30–31 Desember 2026 · 64 tim · Gratis.</small></div>
+ <form method="post" enctype="multipart/form-data" class="manager-grid">
+  <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+  <label class="wide">Rekap pendaftaran tim (.xlsx) *<input type="file" name="spreadsheet" accept=".xlsx" required></label>
+  <label class="wide">Poster turnamen (PNG/JPG/WEBP)<input type="file" name="poster" accept="image/png,image/jpeg,image/webp"></label>
+  <p class="wide">Excel diproses hanya untuk nama tim, nickname MLBB, User ID, Server ID, dan role. NIK, tanggal lahir, tempat lahir, nama lengkap, serta tautan KTP tidak disalin. Seluruh  pendaftaran baru akan berstatus <b>Menunggu Verifikasi</b>.</p>
+  <button class="admin-primary">Impor Turnamen & Pendaftaran</button>
+ </form>
+</section>
+{% endblock %}
