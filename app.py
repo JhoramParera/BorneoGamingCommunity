@@ -8,9 +8,10 @@ from extensions import db,csrf,limiter
 from models import Admin,Log,Game,Team,Player,Tournament,Registration,Result,News
 from services.ranking_service import calculate
 from services.upload_service import upload_team_logo
+from admin_operations import bp as admin_ops_bp
 GAMES=[('MLBB','Mobile Legends: Bang Bang',1),('FF','Free Fire',0),('PUBGM','PUBG Mobile',0),('MCGG','Magic Chess Go Go',1),('EFOOTBALL','eFootball Mobile',0),('HOK','Honor of Kings',0)]
 def create_app():
- app=Flask(__name__,instance_relative_config=True); app.config.from_object(Config); Path(app.instance_path).mkdir(parents=True,exist_ok=True); db.init_app(app); csrf.init_app(app); limiter.init_app(app)
+ app=Flask(__name__,instance_relative_config=True); app.config.from_object(Config); Path(app.instance_path).mkdir(parents=True,exist_ok=True); db.init_app(app); csrf.init_app(app); limiter.init_app(app); app.register_blueprint(admin_ops_bp)
  def log(a,d=''): db.session.add(Log(action=a,detail=d)); db.session.commit()
  def admin(fn):
   @wraps(fn)
@@ -70,40 +71,6 @@ def create_app():
   top_teams=Team.query.order_by(Team.rating.desc()).limit(3).all()
   top_players=calculate('MLBB')['players'][:3]
   return render_template('admin/dashboard.html',counts={'Pemain':Player.query.count(),'Tim':Team.query.count(),'Turnamen':Tournament.query.count(),'Pertandingan':Result.query.count(),'Menunggu Verifikasi':Registration.query.filter_by(status='Menunggu Verifikasi').count()},logs=Log.query.order_by(Log.id.desc()).limit(8).all(),active=active,top_teams=top_teams,top_players=top_players,games=Game.query.order_by(Game.sort_order).all(),news=News.query.order_by(News.id.desc()).limit(3).all())
- @app.get('/admin/turnamen')
- @admin
- def admin_tournaments():
-  query=request.args.get('q','').strip()
-  game=request.args.get('game','')
-  status=request.args.get('status','')
-  mode=request.args.get('mode','')
-  page=max(1,int(request.args.get('page',1) or 1))
-  q=Tournament.query
-  if query: q=q.filter(Tournament.name.ilike('%'+query+'%'))
-  if game: q=q.filter(Tournament.game_id==int(game))
-  if status: q=q.filter(Tournament.status==status)
-  if mode: q=q.filter(Tournament.mode==mode)
-  total=q.count()
-  pages=max(1,(total+9)//10)
-  page=min(page,pages)
-  items=q.order_by(Tournament.id.desc()).offset((page-1)*10).limit(10).all()
-  for item in items:
-   try: item.extra_data=json.loads(item.extra_json or '{}')
-   except Exception: item.extra_data={}
-  return render_template('admin/tournament_list.html',items=items,games=Game.query.order_by(Game.sort_order).all(),participant_counts={item.id:Registration.query.filter_by(tournament_id=item.id).count() for item in items},query=query,selected_game=game,selected_status=status,selected_mode=mode,page=page,pages=pages,total=total,
-   total_tournaments=Tournament.query.count(),
-   active_registrations=Registration.query.filter(Registration.status!='Ditolak').count(),
-   ongoing=Tournament.query.filter_by(status='Sedang Berlangsung').count(),
-   completed=Tournament.query.filter_by(status='Selesai').count())
- @app.get('/admin/turnamen/<int:tournament_id>')
- @admin
- def admin_tournament_detail(tournament_id):
-  item=Tournament.query.get_or_404(tournament_id)
-  registrations=Registration.query.filter_by(tournament_id=item.id).order_by(Registration.id.desc()).all()
-  results=Result.query.filter_by(tournament_id=item.id).order_by(Result.placement).all()
-  try: extra=json.loads(item.extra_json or '{}')
-  except Exception: extra={}
-  return render_template('admin/tournament_detail.html',item=item,extra=extra,registrations=registrations,results=results)
  @app.get('/admin/turnamen')
  @admin
  def admin_tournaments():
