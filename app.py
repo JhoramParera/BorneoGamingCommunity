@@ -5,7 +5,7 @@ from sqlalchemy import inspect,text
 from flask import Flask,render_template,request,redirect,url_for,flash,session,send_from_directory
 from config import Config
 from extensions import db,csrf,limiter
-from models import Admin,Log,Game,Team,Player,Tournament,Registration,Result,News,SiteSetting
+from models import Admin,Log,Game,Team,Player,Tournament,Registration,Result,News,SiteSetting,Match
 from services.ranking_service import calculate
 from services.upload_service import upload_team_logo
 from admin_operations import bp as admin_ops_bp
@@ -22,7 +22,10 @@ def create_app():
  @app.get('/assets/<path:filename>')
  def assets(filename): return send_from_directory(Path(__file__).parent/'assets',filename)
  @app.get('/')
- def home(): return render_template('home.html',games=Game.query.order_by(Game.sort_order).all(),teams=Team.query.order_by(Team.rating.desc()).limit(4).all(),tournaments=Tournament.query.filter_by(published=True).limit(3).all(),news=News.query.filter_by(published=True).limit(4).all(),ranking=calculate('MLBB'))
+ def home():
+  upcoming_matches=Match.query.filter_by(status='Terjadwal').order_by(Match.id.asc()).limit(4).all()
+  latest_results=Result.query.filter_by(verified=True,published=True).order_by(Result.id.desc()).limit(5).all()
+  return render_template('home.html',games=Game.query.filter_by(active=True).order_by(Game.sort_order).all(),teams=Team.query.order_by(Team.rating.desc()).limit(4).all(),tournaments=Tournament.query.filter_by(published=True).order_by(Tournament.id.desc()).limit(4).all(),news=News.query.filter_by(published=True).order_by(News.id.desc()).limit(3).all(),ranking=calculate('MLBB'),upcoming_matches=upcoming_matches,latest_results=latest_results,player_count=Player.query.count(),team_count=Team.query.count(),tournament_count=Tournament.query.filter_by(published=True).count())
  @app.get('/turnamen')
  def tournaments(): return render_template('list.html',title='Turnamen BGC',items=Tournament.query.filter_by(published=True).all(),kind='turnamen',games=Game.query.all())
  @app.get('/turnamen/<slug>')
@@ -73,7 +76,7 @@ def create_app():
   active=Tournament.query.filter(Tournament.status=='Sedang Berlangsung').order_by(Tournament.id.desc()).first()
   top_teams=Team.query.order_by(Team.rating.desc()).limit(3).all()
   top_players=calculate('MLBB')['players'][:3]
-  return render_template('admin/dashboard.html',counts={'Pemain':Player.query.count(),'Tim':Team.query.count(),'Turnamen':Tournament.query.count(),'Pertandingan':Result.query.count(),'Menunggu Verifikasi':Registration.query.filter_by(status='Menunggu Verifikasi').count()},logs=Log.query.order_by(Log.id.desc()).limit(8).all(),active=active,top_teams=top_teams,top_players=top_players,games=Game.query.order_by(Game.sort_order).all(),news=News.query.order_by(News.id.desc()).limit(3).all())
+  return render_template('admin/dashboard.html',counts={'Pemain':Player.query.count(),'Tim':Team.query.count(),'Turnamen':Tournament.query.count(),'Pertandingan':Match.query.count()+Result.query.count(),'Menunggu Verifikasi':Registration.query.filter_by(status='Menunggu Verifikasi').count()},logs=Log.query.order_by(Log.id.desc()).limit(8).all(),active=active,top_teams=top_teams,top_players=top_players,games=Game.query.filter_by(active=True).order_by(Game.sort_order).all(),news=News.query.order_by(News.id.desc()).limit(3).all(),upcoming_matches=Match.query.filter_by(status='Terjadwal').order_by(Match.id.asc()).limit(5).all(),latest_results=Result.query.order_by(Result.id.desc()).limit(5).all())
  @app.get('/admin/turnamen')
  @admin
  def admin_tournaments():
