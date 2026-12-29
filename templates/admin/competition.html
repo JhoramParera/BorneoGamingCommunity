@@ -26,9 +26,9 @@
   <div class="table-toolbar"><b>▦ &nbsp; Turnamen Terbaru</b><a class="small-action" href="/admin/turnamen/tambah">Tambah Turnamen →</a></div>
   <div class="table-scroll"><table><thead><tr><th>Nama Turnamen</th><th>Game</th><th>Tanggal</th><th>Status</th><th>Peserta</th><th>Aksi</th></tr></thead><tbody>
   {% for item in tournaments %}
-   {% set participants=item.registrations|length if item.registrations is defined else 0 %}
+   {% set participants=participant_counts.get(item.id,0) %}
    {% set state=(item.status or 'Belum diatur') %}
-   <tr><td><span class="tournament-name">{{item.name}}</span><small>{{item.format or item.mode or 'Format belum diatur'}}</small></td><td><span class="tournament-game">{{item.game.code if item.game else '—'}}</span></td><td>Belum diatur</td><td><span class="competition-status {% if 'Berlangsung' in state %}running{% elif 'Pendaftaran' in state or 'Dibuka' in state %}open{% elif 'Segera' in state %}soon{% endif %}">{{state}}</span></td><td>{{participants}} peserta</td><td><a class="competition-detail" href="/admin/turnamen/tambah">Detail →</a></td></tr>
+   <tr><td><span class="tournament-name">{{item.name}}</span><small>{{item.format or item.mode or 'Format belum diatur'}}</small></td><td><span class="tournament-game">{{item.game.code if item.game else '—'}}</span></td><td>Jadwal belum diatur</td><td><span class="competition-status {% if 'Berlangsung' in state %}running{% elif 'Pendaftaran' in state or 'Dibuka' in state %}open{% elif 'Segera' in state %}soon{% endif %}">{{state}}</span></td><td>{{participants}} peserta</td><td><a class="competition-detail" href="/admin/pendaftaran">Detail →</a></td></tr>
   {% else %}
    <tr><td colspan="6" class="table-empty">Belum ada turnamen. Gunakan tombol Tambah Turnamen untuk membuat kompetisi pertama.</td></tr>
   {% endfor %}
