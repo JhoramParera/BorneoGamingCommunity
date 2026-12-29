@@ -82,7 +82,8 @@ def create_app():
    total_tournaments=Tournament.query.count(),
    active_registrations=total_registrations,
    total_matches=Result.query.count(),
-   total_results=Result.query.count(),
+   total_results=Result.query.filter_by(verified=True).count(),
+   participant_counts={item.id:Registration.query.filter_by(tournament_id=item.id).count() for item in tournaments},
    tournaments=tournaments,
    game_stats=game_stats,
    activity=activity)
