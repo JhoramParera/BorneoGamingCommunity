@@ -17,9 +17,9 @@
   <div class="panel-heading"><h2><span>ϟ</span> Aksi Cepat</h2></div>
   <div class="competition-quick">
    <a href="/admin/turnamen/tambah"><span>＋</span><b>Tambah Turnamen</b><small>Buat kompetisi baru</small></a>
-   <a href="/admin/pendaftaran"><span>♟</span><b>Lihat Pendaftaran</b><small>Verifikasi peserta</small></a>
-   <a href="/admin/pertandingan"><span>⚔</span><b>Kelola Pertandingan</b><small>Jadwal dan catatan</small></a>
-   <a href="/admin/hasil"><span>🏆</span><b>Lihat Hasil</b><small>Input dan verifikasi</small></a>
+   <a href="/admin/manage/pendaftaran"><span>♟</span><b>Lihat Pendaftaran</b><small>Verifikasi peserta</small></a>
+   <a href="/admin/manage/pertandingan"><span>⚔</span><b>Kelola Pertandingan</b><small>Jadwal dan catatan</small></a>
+   <a href="/admin/manage/hasil"><span>🏆</span><b>Lihat Hasil</b><small>Input dan verifikasi</small></a>
   </div>
  </article>
  <article class="admin-panel table-panel competition-table">
@@ -37,13 +37,13 @@
 </section>
 <section class="competition-bottom">
  <article class="admin-panel competition-activity">
-  <div class="panel-heading"><h2><span>◷</span> Aktivitas Terbaru</h2><a href="/admin/pengaturan">Audit Log →</a></div>
+  <div class="panel-heading"><h2><span>◷</span> Aktivitas Terbaru</h2><a href="/admin/manage/pengaturan">Audit Log →</a></div>
   {% for item in activity %}
    <div class="activity-row"><span class="activity-dot"></span><div><b>{{item.action}}</b><small>{{item.detail or 'Aktivitas admin'}}</small></div><time>{{item.created_at.strftime('%d %b, %H:%M') if item.created_at else ''}}</time></div>
   {% else %}<div class="empty-state compact">Belum ada aktivitas kompetisi.</div>{% endfor %}
  </article>
  <article class="admin-panel">
-  <div class="panel-heading"><h2><span>🎮</span> Statistik Turnamen per Game</h2><a href="/admin/ranking">Ranking →</a></div>
+  <div class="panel-heading"><h2><span>🎮</span> Statistik Turnamen per Game</h2><a href="/admin/manage/ranking">Ranking →</a></div>
   <div class="competition-games">
    {% for stat in game_stats %}<div class="competition-game-card"><strong>{{stat.count}}</strong><b>{{stat.game.code}}</b><small>Turnamen</small></div>{% endfor %}
   </div>
